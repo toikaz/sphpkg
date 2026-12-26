@@ -3,7 +3,9 @@
 ; Written in FASM syntax (compiles on host FASM or inside SpheraOS FASM.SPG)
 ; Usage:
 ;   run UNZIP.SPG <archive.zip>       - extract all files
-;   run UNZIP.SPG -l <archive.zip>    - list archive contents
+;   run UNZIP.SPG -l <archive.zip>           - list archive contents
+;   run UNZIP.SPG <archive.zip> -d <dir>     - extract into directory <dir>
+;   run UNZIP.SPG -d <dir> <archive.zip>     - extract into directory <dir>
 ; =============================================================================
 
         format  binary as 'SPG'
@@ -46,55 +48,120 @@ start:
         call    dword [eax + SPG_GET_ARGS]
         mov     esi, eax
 
-.skip_sp1:
+.arg_loop:
         lodsb
         cmp     al, ' '
-        je      .skip_sp1
+        je      .arg_loop
         cmp     al, 9
-        je      .skip_sp1
+        je      .arg_loop
         test    al, al
-        jz      .usage
+        jz      .args_done
 
-        ; Check for -l flag
         cmp     al, '-'
         jne     .parse_name
         mov     al, [esi]
         or      al, 20h
         cmp     al, 'l'
+        je      .flag_l
+        cmp     al, 'd'
+        je      .flag_d
+        jmp     .usage
+
+.flag_l:
+        mov     al, [esi+1]
+        test    al, al
+        jz      .flag_l_ok
+        cmp     al, ' '
+        je      .flag_l_ok
+        cmp     al, 9
         jne     .usage
+.flag_l_ok:
+        mov     byte [list_only], 1
+        inc     esi
+        jmp     .arg_loop
+
+.flag_d:
         mov     al, [esi+1]
         cmp     al, ' '
-        je      .got_l
+        je      .flag_d_sp
         cmp     al, 9
         jne     .usage
-.got_l:
-        mov     byte [list_only], 1
-        add     esi, 2
-.skip_sp2:
+.flag_d_sp:
+        inc     esi
+.flag_d_skip:
         lodsb
         cmp     al, ' '
-        je      .skip_sp2
+        je      .flag_d_skip
         cmp     al, 9
-        je      .skip_sp2
+        je      .flag_d_skip
         test    al, al
         jz      .usage
+        dec     esi
+        mov     edi, out_dir
+        mov     ecx, 63
+.cp_dir:
+        lodsb
+        test    al, al
+        jz      .dir_end_nul
+        cmp     al, ' '
+        je      .dir_end_sp
+        cmp     al, 9
+        je      .dir_end_sp
+        stosb
+        loop    .cp_dir
+.dir_end_sp:
+        mov     byte [edi], 0
+        jmp     .trim_dir_slash
+.dir_end_nul:
+        dec     esi
+        mov     byte [edi], 0
+.trim_dir_slash:
+        ; Strip trailing '/' unless out_dir is just "/"
+        cmp     edi, out_dir + 1
+        jbe     .arg_loop
+        cmp     byte [edi - 1], '/'
+        jne     .arg_loop
+        dec     edi
+        mov     byte [edi], 0
+        jmp     .trim_dir_slash
 
 .parse_name:
         dec     esi
+        cmp     byte [zip_name], 0
+        jne     .skip_extra
         mov     edi, zip_name
         mov     ecx, 63
 .cp_name:
         lodsb
         test    al, al
-        jz      .name_ok
+        jz      .name_nul
         cmp     al, ' '
-        je      .name_ok
+        je      .name_sp
         cmp     al, 9
-        je      .name_ok
+        je      .name_sp
         stosb
         loop    .cp_name
-.name_ok:
+.name_sp:
         mov     byte [edi], 0
+        jmp     .arg_loop
+.name_nul:
+        dec     esi
+        mov     byte [edi], 0
+        jmp     .arg_loop
+.skip_extra:
+        lodsb
+        test    al, al
+        jz      .args_done
+        cmp     al, ' '
+        je      .arg_loop
+        cmp     al, 9
+        je      .arg_loop
+        jmp     .skip_extra
+
+.args_done:
+        cmp     byte [zip_name], 0
+        je      .usage
+.name_ok:
 
         ; Load archive via API_READFILE
         mov     ebx, zip_name
@@ -247,11 +314,43 @@ start:
         jc      .err_inflate
 
 .write_file:
-        ; Strip leading '/' if any
-        mov     ebx, entry_name
-        cmp     byte [ebx], '/'
-        jne     .try_write
-        inc     ebx
+        ; Strip leading '/' from entry_name
+        mov     esi, entry_name
+        cmp     byte [esi], '/'
+        jne     .wf_got_src
+        inc     esi
+.wf_got_src:
+        ; Build out_path = out_dir + '/' + entry_name (if -d given)
+        cmp     byte [out_dir], 0
+        jne     .wf_build_dir
+        mov     ebx, esi
+        jmp     .try_write
+.wf_build_dir:
+        push    esi
+        mov     edi, out_path
+        mov     esi, out_dir
+.wf_cp_dir:
+        lodsb
+        test    al, al
+        jz      .wf_dir_done
+        stosb
+        jmp     .wf_cp_dir
+.wf_dir_done:
+        cmp     edi, out_path
+        je      .wf_no_slash
+        cmp     byte [edi - 1], '/'
+        je      .wf_no_slash
+        mov     al, '/'
+        stosb
+.wf_no_slash:
+        pop     esi
+.wf_cp_name:
+        lodsb
+        stosb
+        test    al, al
+        jnz     .wf_cp_name
+        mov     ebx, out_path
+
 .try_write:
         mov     ecx, OUT_BUF
         mov     edx, [cur_usize]
@@ -260,9 +359,9 @@ start:
         cmp     eax, -1
         jne     .write_ok
 
-        ; Fallback: try basename after last '/'
-        mov     esi, ebx
-        mov     edi, ebx
+        ; Fallback: try basename (inside out_dir if -d given)
+        mov     esi, entry_name
+        mov     edi, entry_name
 .find_slash:
         lodsb
         test    al, al
@@ -272,9 +371,38 @@ start:
         mov     edi, esi
         jmp     .find_slash
 .try_base:
-        cmp     edi, ebx
+        cmp     byte [out_dir], 0
+        jne     .wf_base_dir
+        cmp     edi, entry_name
         je      .write_fail
         mov     ebx, edi
+        jmp     .wf_base_go
+.wf_base_dir:
+        push    edi
+        mov     edi, out_path
+        mov     esi, out_dir
+.wfb_cp_d:
+        lodsb
+        test    al, al
+        jz      .wfb_d_done
+        stosb
+        jmp     .wfb_cp_d
+.wfb_d_done:
+        cmp     edi, out_path
+        je      .wfb_no_sl
+        cmp     byte [edi - 1], '/'
+        je      .wfb_no_sl
+        mov     al, '/'
+        stosb
+.wfb_no_sl:
+        pop     esi
+.wfb_cp_b:
+        lodsb
+        stosb
+        test    al, al
+        jnz     .wfb_cp_b
+        mov     ebx, out_path
+.wf_base_go:
         mov     ecx, OUT_BUF
         mov     edx, [cur_usize]
         mov     eax, API_WRITEFILE
@@ -803,7 +931,7 @@ print_uint:
 ; =============================================================================
 ; Data & Tables (RFC 1951)
 ; =============================================================================
-str_usage       db 'usage: run UNZIP.SPG [-l] <archive.zip>', 10, 0
+str_usage       db 'usage: run UNZIP.SPG [-l] [-d <dir>] <archive.zip>', 10, 0
 str_archive     db 'Archive: ', 0
 str_bytes_sep   db ' bytes  ', 0
 str_ok          db '  extract: ', 0
@@ -839,6 +967,8 @@ spg_ctx         dd ?
 saved_esp       dd ?
 list_only       db ?
 zip_name        rb 64
+out_dir         rb 64
+out_path        rb 192
 entry_name      rb 128
 num_buf         rb 12
 
