@@ -14,5 +14,5 @@ TCC      1.0     TCC.zip     0    Tiny C Compiler
 TCCSPG   1.0     TCCSPG.zip  0    TCC for SPWM (.SPG)
 UNZIP    1.0     UNZIP.ASM   0    ZIP unpacker source (FASM)
 ZIP      1.0     ZIP.ASM     0    ZIP packer source (FASM)
-UNZIPSPH  1.0  UNZIP.SPH     0  ZIP unpacker (.SPH, -d <dir>)
-ZIPSPH    1.0  ZIP.SPH       0  ZIP packer (.SPH)
+UNZIPSPH  1.0  UNZIPSPH.ASM     0  ZIP unpacker (.SPH, -d <dir>)
+ZIPSPH    1.0  ZIPSPH.ASM       0  ZIP packer (.SPH)
