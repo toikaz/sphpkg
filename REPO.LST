@@ -1,2 +1,10 @@
 # NAME VERSION FILE.EXT SIZE DESCRIPTION
-test 4.0 test.s 113440 Windowed 800x600 HTTPS browser
+APP     1.0 APP.zip     0 Application bundle
+DOOM    1.0 DOOM.zip    0 DOOM game package
+DOOMAPP 1.0 DOOMAPP.zip 0 DOOM app for SPWM
+HALFIX  1.0 HALFIX.zip  0 Halfix emulator
+LUA     1.0 LUA.SPH     0 Lua interpreter (.SPH)
+MUSL    1.0 MUSL.zip    0 musl C library
+SOLIS   1.0 SOLIS.zip   0 Solis package
+TCC     1.0 TCC.zip     0 Tiny C Compiler
+TCCSPG  1.0 TCCSPG.zip  0 TCC for SPWM (.SPG)
