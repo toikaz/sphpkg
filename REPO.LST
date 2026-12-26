@@ -1,15 +1,9 @@
 # NAME   VERSION FILE.EXT    SIZE DESCRIPTION
 APP      1.0     APP.zip     0    Application bundle
-DOOMAPP  1.0     DOOM.APP    0    DOOM app for SPWM
-DOOM     1.0     DOOM.SPH    0    DOOM game (.SPH)
-DOOM1WAD 1.0     DOOM1.WAD   0    DOOM shareware WAD data
 FASM     1.73    FASM.SPG    0    Flat Assembler (.SPG)
 GUI      1.0     GUI.SPH     0    GUI shell (.SPH)
-HALFIX   1.0     HALFIX.zip  0    Halfix emulator
 LOGIN    1.0     LOGIN.SPH   0    Login screen (.SPH)
 LUA      1.0     LUA.SPH     0    Lua interpreter (.SPH)
-MUSL     1.0     MUSL.zip    0    musl C library
-SOLIS    1.0     SOLIS.zip   0    Solis package
 SPWM     1.0     SPWM.SPH    0    SpheraOS Window Manager
 TCC      1.0     TCC.zip     0    Tiny C Compiler
 TCCSPG   1.0     TCCSPG.zip  0    TCC for SPWM (.SPG)
