@@ -22,3 +22,4 @@ BOOT     0.3     boot.bin     0    SphOS Boot
 TELNET   1.0     TELNET.SPH   0    Telnet client (.SPH)
 HTTPD    1.0     HTTPD.SPH    0    HTTP file server (.SPH)
 SPVPLAY  1.0     SPVPLAY.SPG  0    Video Player
+testmp4  1.0     test.spv     0    Test .spv
