@@ -1066,7 +1066,7 @@ inflate:
         mov     edi, [out_ptr]
         mov     esi, edi
         sub     esi, eax
-        cmp     esi, OUT_BUF
+        cmp     esi, RAW_BUF
         jb      .inf_fail
         rep     movsb
         mov     [out_ptr], edi
