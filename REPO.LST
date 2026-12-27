@@ -17,4 +17,4 @@ ZIP      1.0     ZIP.ASM      0    ZIP packer source (FASM)
 UNZIPSPH 1.0     UNZIPSPH.ASM 0    ZIP unpacker (.SPH, -d <dir>)
 ZIPSPH   1.0     ZIPSPH.ASM   0    ZIP packer (.SPH)
 WALL1    1.0     WALL1.BMP    0    BMP Wallpaper
-KERNEL   0.3     KERNEL.ZIP   0    SphOS Kernel
+KERNEL   0.3     kernel.bin   0    SphOS Kernel
