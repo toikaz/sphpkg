@@ -25,3 +25,8 @@ TELNET   1.0     TELNET.SPH   0    Telnet client (.SPH)
 HTTPD    1.0     HTTPD.SPH    0    HTTP file server (.SPH)
 SPVPLAY  1.0     SPVPLAY.SPG  0    Video Player
 testmp4  1.0     test.spv     0    Test .spv
+NETD     1.0     NETD.SPH     0    Resident network stack daemon (.SPH)
+IP       1.0     IP.SPH       0    Show network config (.SPH)
+PING     1.0     PING.SPH     0    ICMP ping utility (.SPH)
+NSLOOKUP 1.0     NSLOOKUP.SPH 0    DNS lookup utility (.SPH)
+CURL     3.0     CURL.SPH     0    HTTP/HTTPS client with 1GB buf (.SPH)
