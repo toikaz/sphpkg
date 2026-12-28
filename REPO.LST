@@ -26,5 +26,5 @@ HTTPD    1.0     HTTPD.SPH    0    HTTP file server (.SPH)
 SPVPLAY  1.0     SPVPLAY.SPG  0    Video Player
 testmp4  1.0     test.spv     0    Test .spv
 sphbrow  8.0     sphbrow.spg  0    Browser for spwm
-PNG2BMP  1.0     PNG2BMP4.ASM  0    PNG to BMP (FASM)
+PNG2BMP  1.0     PNG2BMP.ASM  0    PNG to BMP (FASM)
 testpng  1.0     testpng.png  0    PNG test
