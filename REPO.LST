@@ -28,3 +28,5 @@ PNG2BMP  1.0     PNG2BMP.ASM  0    PNG to BMP (FASM)
 testpng  1.0     testpng.png  0    PNG test
 BUPDATE  1.0     BUPDATE.SPH  0    Find and update your BOOT.BIN
 S2UPDATE 1.0     S2UPDATE.SPH 0    Find and update your STAGE2.BIN
+test3    1.0     test3.bmp    0    BMP test 3
+test4    1.0     test4.bmp    0    BMP test 4
