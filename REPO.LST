@@ -1,32 +1,39 @@
-# NAME   VERSION FILE.EXT     SIZE DESCRIPTION
-APP      1.0     APP.zip      0    Application bundle
-DOOMAPP  1.0     DOOM.APP     0    DOOM app for SPWM
-DOOM1WAD 1.0     DOOM1.WAD    0    DOOM shareware WAD data
-FASM     1.73    FASM.SPG     0    Flat Assembler (.SPG)
-GUI      1.0     GUI.SPH      0    GUI shell (.SPH)
-HALFIX   1.0     HALFIX.zip   0    Halfix emulator
-LOGIN    1.0     LOGIN.SPH    0    Login screen (.SPH)
-LUA      1.0     LUA.SPH      0    Lua interpreter (.SPH)
-MUSL     1.0     MUSL.zip     0    musl C library
-SOLIS    1.0     SOLIS.zip    0    Solis package
-SPWM     1.0     SPWM.SPH     0    SpheraOS Window Manager
-TCC      1.0     TCCSPG.zip   0    TCC for SPWM (.SPG)
-UNZIP    1.0     UNZIP.ASM    0    ZIP unpacker source (FASM)
-ZIP      1.0     ZIP.ASM      0    ZIP packer source (FASM)
-UNZIPSPH 1.0     UNZIPSPH.ASM 0    ZIP unpacker (.SPH, -d <dir>)
-ZIPSPH   1.0     ZIPSPH.ASM   0    ZIP packer (.SPH)
-WALL1    1.0     WALL1.BMP    0    BMP Wallpaper
-WALL2    1.0     WALL2.BMP    0    BMP Wallpaper
-KERNEL   0.3     KERNEL.zip   0    SphOS SRC Kernel
-BOOT     0.3     boot.bin     0    SphOS Boot
-TELNET   1.0     TELNET.SPH   0    Telnet client (.SPH)
-HTTPD    1.0     HTTPD.SPH    0    HTTP file server (.SPH)
-SPVPLAY  1.0     SPVPLAY.SPG  0    Video Player
-testmp4  1.0     test.spv     0    Test .spv
-sphbrow  8.0     sphbrow.spg  0    Browser for spwm
-PNG2BMP  1.0     PNG2BMP.ASM  0    PNG to BMP (FASM)
-testpng  1.0     testpng.png  0    PNG test
-BUPDATE  1.0     BUPDATE.SPH  0    Find and update your BOOT.BIN
-S2UPDATE 1.0     S2UPDATE.SPH 0    Find and update your STAGE2.BIN
-test3    1.0     test3.bmp    0    BMP test 3
-test4    1.0     test4.bmp    0    BMP test 4
+# NAME                   VERSION FILE.EXT     SIZE DESCRIPTION
+sys-kernel/KERNEL        0.3     KERNEL.zip   0    SphOS SRC Kernel
+sys-boot/BOOT            0.3     boot.bin     0    SphOS Boot
+sys-boot/BUPDATE         1.0     BUPDATE.SPH  0    Find and update your BOOT.BIN
+sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 0    Find and update your STAGE2.BIN
+sys-libs/MUSL            1.0     MUSL.zip     0    musl C library
+sys-apps/LOGIN           1.0     LOGIN.SPH    0    Login screen (.SPH)
+
+x11-wm/GUI               1.0     GUI.SPH      0    GUI shell (.SPH)
+x11-wm/SPWM              1.0     SPWM.SPH     0    SpheraOS Window Manager
+
+dev-lang/FASM            1.73    FASM.SPG     0    Flat Assembler (.SPG)
+dev-lang/LUA             1.0     LUA.SPH      0    Lua interpreter (.SPH)
+dev-lang/TCC             1.0     TCCSPG.zip   0    TCC for SPWM (.SPG)
+
+app-arch/UNZIP           1.0     UNZIP.ASM    0    ZIP unpacker source (FASM)
+app-arch/ZIP             1.0     ZIP.ASM      0    ZIP packer source (FASM)
+app-arch/UNZIPSPH        1.0     UNZIPSPH.ASM 0    ZIP unpacker (.SPH, -d <dir>)
+app-arch/ZIPSPH          1.0     ZIPSPH.ASM   0    ZIP packer (.SPH)
+app-emulation/HALFIX     1.0     HALFIX.zip   0    Halfix emulator
+app-misc/APP             1.0     APP.zip      0    Application bundle
+app-misc/SOLIS           1.0     SOLIS.zip    0    Solis package
+
+net-misc/TELNET          1.0     TELNET.SPH   0    Telnet client (.SPH)
+www-servers/HTTPD        1.0     HTTPD.SPH    0    HTTP file server (.SPH)
+www-client/sphbrow       8.0     sphbrow.spg  0    Browser for spwm
+
+games-fps/DOOMAPP        1.0     DOOM.APP     0    DOOM app for SPWM
+games-fps/DOOM1WAD       1.0     DOOM1.WAD    0    DOOM shareware WAD data
+
+media-video/SPVPLAY      1.0     SPVPLAY.SPG  0    Video Player
+media-video/testmp4      1.0     test.spv     0    Test .spv
+media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  0    PNG to BMP (FASM)
+media-gfx/testpng        1.0     testpng.png  0    PNG test
+
+wall/WALL1               1.0     WALL1.BMP    0    BMP Wallpaper
+wall/WALL2               1.0     WALL2.BMP    0    BMP Wallpaper
+wall/test3               1.0     test3.bmp    0    BMP test 3
+wall/test4               1.0     test4.bmp    0    BMP test 4
