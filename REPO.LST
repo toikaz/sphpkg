@@ -6,7 +6,6 @@ sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 0    Find and update your STAGE2.B
 sys-libs/MUSL            1.0     MUSL.zip     0    musl C library
 sys-apps/LOGIN           1.0     LOGIN.SPH    0    Login screen (.SPH)
 
-wm/GUI                   1.0     GUI.SPH      0    GUI shell (.SPH)
 wm/SPWM                  1.0     SPWM.SPH     0    SpheraOS Window Manager
 
 dev-lang/FASM            1.73    FASM.SPG     0    Flat Assembler (.SPG)
