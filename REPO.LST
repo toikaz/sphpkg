@@ -1,6 +1,5 @@
 # NAME   VERSION FILE.EXT     SIZE DESCRIPTION
 APP      1.0     APP.zip      0    Application bundle
-DOOM  1.0     DOOM.SPH     0    DOOM
 DOOMAPP  1.0     DOOM.APP     0    DOOM app for SPWM
 DOOM1WAD 1.0     DOOM1.WAD    0    DOOM shareware WAD data
 FASM     1.73    FASM.SPG     0    Flat Assembler (.SPG)
