@@ -18,8 +18,7 @@ UNZIPSPH 1.0     UNZIPSPH.ASM 0    ZIP unpacker (.SPH, -d <dir>)
 ZIPSPH   1.0     ZIPSPH.ASM   0    ZIP packer (.SPH)
 WALL1    1.0     WALL1.BMP    0    BMP Wallpaper
 WALL2    1.0     WALL2.BMP    0    BMP Wallpaper
-KERNEL   0.3     kernel.bin   0    SphOS Kernel
-KRNSRC   0.3     KRNSRC.ZIP   0    SphOS SRC Kernel
+KERNEL   0.3     KERNEL.ZIP   0    SphOS SRC Kernel
 BOOT     0.3     boot.bin     0    SphOS Boot
 TELNET   1.0     TELNET.SPH   0    Telnet client (.SPH)
 HTTPD    1.0     HTTPD.SPH    0    HTTP file server (.SPH)
