@@ -5,6 +5,7 @@ sys-boot/BUPDATE         1.0     BUPDATE.SPH  0    Find and update your BOOT.BIN
 sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 0    Find and update your STAGE2.BIN
 sys-libs/MUSL            1.0     MUSL.zip     0    musl C library
 sys-apps/LOGIN           1.0     LOGIN.SPH    0    Login screen (.SPH)
+sys-drv/USBMS            1.0     USBMS.BIN    0    USB Mouse driver for SPWM
 
 wm/SPWM                  1.0     SPWM.SPH     0    SpheraOS Window Manager
 wm/SPWMCFG               1.0     spwm.cfg     0    SpheraOS Window Manager cfg
