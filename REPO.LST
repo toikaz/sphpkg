@@ -7,6 +7,7 @@ sys-libs/MUSL            1.0     MUSL.zip     14187 КБ    musl C library
 sys-apps/LOGIN           1.0     LOGIN.SPH    5 КБ        Login screen (.SPH)
 sys-drv/USBMS            1.0     USBMS.BIN    29 КБ       USB Mouse driver for SPWM
 
+wm/SPDE                  1.0     SPDE.SPH     381 КБ      SpheraOS DE
 wm/SPWM                  1.0     SPWM.SPH     381 КБ      SpheraOS Window Manager
 wm/SPWMCFG               1.0     spwm.cfg     367 Б       SpheraOS Window Manager cfg
 wm/SPWMASM               1.0     SPWM.ASM     330 КБ      SPWM source (FASM)
