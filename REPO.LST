@@ -16,7 +16,8 @@ dev-lang/LUA             1.0     LUA.SPH      223 КБ      Lua interpreter (.SP
 dev-lang/TCC             1.0     TCCSPG.zip   132 КБ      TCC for SPWM (.SPG)
 dev-lang/TCCSRC          1.0     TCC.zip      132 КБ      TCC source/package
 dev-lang/JAVA            1.0     JAVA.ELF     530 КБ      Java runtime (ELF)
-dev-lang/PYTHON          1.0     PYTHON.ELF   12064 КБ    Python runtime (ELF)
+dev-lang/PYTHON          3.8     PYTHON.ELF   12064 КБ    Python runtime (ELF)
+dev-lang/pyzip           3.8     python38.zip 8,88 МБ     Python 3.8 
 
 musl/musl.spg            1.0     MUSL.SPG     13,34 КБ    musl library SPG (нет в репо)
 
