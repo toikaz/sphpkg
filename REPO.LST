@@ -1,53 +1,64 @@
-# NAME                   VERSION FILE.EXT     SIZE    DESCRIPTION
-sys-kernel/KERNEL        0.3     KERNEL.zip   0       SphOS SRC Kernel
-sys-boot/BOOT            0.3     boot.bin     0       SphOS Boot
-sys-boot/BUPDATE         1.0     BUPDATE.SPH  0       Find and update your BOOT.BIN
-sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 0       Find and update your STAGE2.BIN
-sys-libs/MUSL            1.0     MUSL.zip     0       musl C library
-sys-apps/LOGIN           1.0     LOGIN.SPH    0       Login screen (.SPH)
-sys-drv/USBMS            1.0     USBMS.BIN    0       USB Mouse driver for SPWM
+# NAME                   VERSION FILE.EXT     SIZE        DESCRIPTION
+sys-kernel/KERNEL        0.3     KERNEL.zip   98 КБ       SphOS SRC Kernel
+sys-boot/BOOT            0.3     boot.bin     512 Б       SphOS Boot
+sys-boot/BUPDATE         1.0     BUPDATE.SPH  2 КБ        Find and update your BOOT.BIN
+sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 2 КБ        Find and update your STAGE2.BIN
+sys-libs/MUSL            1.0     MUSL.zip     14187 КБ    musl C library
+sys-apps/LOGIN           1.0     LOGIN.SPH    5 КБ        Login screen (.SPH)
+sys-drv/USBMS            1.0     USBMS.BIN    29 КБ       USB Mouse driver for SPWM
 
-wm/SPWM                  1.0     SPWM.SPH     0       SpheraOS Window Manager
-wm/SPWMCFG               1.0     spwm.cfg     0       SpheraOS Window Manager cfg
+wm/SPWM                  1.0     SPWM.SPH     381 КБ      SpheraOS Window Manager
+wm/SPWMCFG               1.0     spwm.cfg     367 Б       SpheraOS Window Manager cfg
+wm/SPWMASM               1.0     SPWM.ASM     330 КБ      SPWM source (FASM)
 
-dev-lang/FASM            1.73    FASM.SPG     0       Flat Assembler (.SPG)
-dev-lang/LUA             1.0     LUA.SPH      0       Lua interpreter (.SPH)
-dev-lang/TCC             1.0     TCCSPG.zip   0       TCC for SPWM (.SPG)
+dev-lang/FASM            1.73    FASM.SPG     105 КБ      Flat Assembler (.SPG)
+dev-lang/LUA             1.0     LUA.SPH      223 КБ      Lua interpreter (.SPH)
+dev-lang/TCC             1.0     TCCSPG.zip   132 КБ      TCC for SPWM (.SPG)
+dev-lang/TCCSRC          1.0     TCC.zip      132 КБ      TCC source/package
+dev-lang/JAVA            1.0     JAVA.ELF     530 КБ      Java runtime (ELF)
+dev-lang/PYTHON          1.0     PYTHON.ELF   12064 КБ    Python runtime (ELF)
 
-musl/musl.spg            1.0     MUSL.SPG     13,34 КБ musl library SPG
+musl/musl.spg            1.0     MUSL.SPG     13,34 КБ    musl library SPG (нет в репо)
 
-app-arch/UNZIP           1.0     UNZIP.ASM    0       ZIP unpacker source (FASM)
-app-arch/ZIP             1.0     ZIP.ASM      0       ZIP packer source (FASM)
-app-arch/UNZIPSPH        1.0     UNZIPSPH.ASM 0       ZIP unpacker (.SPH, -d <dir>)
-app-arch/ZIPSPH          1.0     ZIPSPH.ASM   0       ZIP packer (.SPH)
-app-emulation/HALFIX     1.0     HALFIX.APP   507 КБ  Halfix emulator (HALFIX.APP)
-app-misc/APP             1.0     APP.zip      0       Application bundle
-app-misc/SOLIS           1.0     SOLIS.zip    0       Solis package
+app-arch/UNZIP           1.0     UNZIP.ASM    25 КБ       ZIP unpacker source (FASM)
+app-arch/ZIP             1.0     ZIP.ASM      25 КБ       ZIP packer source (FASM)
+app-arch/UNZIPSPH        1.0     UNZIPSPH.ASM 25 КБ       ZIP unpacker (.SPH, -d <dir>)
+app-arch/ZIPSPH          1.0     ZIPSPH.ASM   25 КБ       ZIP packer (.SPH)
+app-arch/GZIP            1.0     G.ZIP        6,26 МБ     Архив утилит/GZIP (нет в репо)
+app-emulation/HALFIX     1.0     HALFIX.APP   494 КБ      Halfix emulator (HALFIX.APP)
+app-emulation/HALFIXZIP  1.0     HALFIX.zip   1666 КБ     Halfix emulator (архив)
+app-misc/APP             1.0     APP.zip      19 КБ       Application bundle
+app-misc/SOLIS           1.0     SOLIS.zip    23 КБ       Solis package
+app-misc/MJAR            1.0     M.JAR        702 КБ      Java архив (JAR)
 
-net-misc/TELNET          1.0     TELNET.SPH   0       Telnet client (.SPH)
-www-servers/HTTPD        1.0     HTTPD.SPH    0       HTTP file server (.SPH)
-www-client/sphbrow       8.0     sphbrow.spg  0       Browser for spwm
+net-misc/TELNET          1.0     TELNET.SPH   26 КБ       Telnet client (.SPH)
+net-misc/CURL            1.0     CURL.SPH     89 КБ       CURL client (.SPH)
+net-misc/PING            1.0     PING.SPH     3 КБ        Ping (.SPH)
+net-misc/NSLOOKUP        1.0     NSLOOKUP.SPH 2 КБ        DNS lookup (.SPH)
+net-misc/IP              1.0     IP.SPH       1 КБ        IP config (.SPH)
+www-servers/HTTPD        1.0     HTTPD.SPH    35 КБ       HTTP file server (.SPH)
+www-client/sphbrow       8.0     SPHBROW.SPG  121 КБ      Browser for spwm
+net-daemon/NETD          1.0     NETD.SPH     15 КБ       Network daemon (.SPH)
 
-games-fps/DOOMAPP        1.0     DOOM.APP     0       DOOM app for SPWM
-games-fps/DOOM1WAD       1.0     DOOM1.WAD    0       DOOM shareware WAD data
+games-fps/DOOMAPP        1.0     DOOM.APP     407 КБ      DOOM app for SPWM
+games-fps/DOOMSPH        1.0     DOOM.SPH     400 КБ      DOOM (.SPH)
+games-fps/DOOM1WAD       1.0     DOOM1.WAD    23026 КБ    DOOM shareware WAD data
 
-media-video/SPVPLAY      1.0     SPVPLAY.SPG  0       Video Player
-media-video/testmp4      1.0     test.spv     0       Test .spv
-media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  0       PNG to BMP (FASM)
-media-gfx/testpng        1.0     testpng.png  0       PNG test
+media-video/SPVPLAY      1.0     SPVPLAY.SPG  7 КБ        Video Player
+media-video/testmp4      1.0     test.spv     4568 КБ     Test .spv
+media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  36 КБ       PNG to BMP (FASM)
+media-gfx/testpng        1.0     testpng.png  1814 КБ     PNG test
 
-wall/WALL1               1.0     WALL1.BMP    0       BMP Wallpaper
-wall/WALL2               1.0     WALL2.BMP    0       BMP Wallpaper
-wall/test3               1.0     test3.bmp    0       BMP test 3
-wall/test4               1.0     test4.bmp    0       BMP test 4
+wall/WALL1               1.0     WALL1.BMP    769 КБ      BMP Wallpaper
+wall/WALL2               1.0     WALL2.BMP    63 КБ       BMP Wallpaper
+wall/test3               1.0     test3.bmp    991 КБ      BMP test 3
+wall/test2               1.0     test2.bmp    3072 КБ     BMP test 2
 
-sys-boot/BIOS            1.0     bios.bin     131 КБ  BIOS образ
-sys-boot/VGABIOS         1.0     vgabios.bin  41,47 КБ VGA BIOS образ
-sys-boot/DOSIMG          1.0     DOS.IMG      1,47 МБ DOS образ диска
-sys-cfg/DEFCFG           1.0     DEF.CFG      335 Б   Конфигурация по умолчанию
-sys-cfg/MUSLENV          1.0     MUSL.ENV     274 Б   Окружение musl
-dev-lang/JAVA            1.0     JAVA.ELF     544 КБ  Java runtime (ELF)
-dev-lang/PYTHON          1.0     PYTHON.ELF   12,35 МБ Python runtime (ELF)
-dev-lang/PYTHON38        3.8     python38.zip 8,88 МБ Python 3.8 архив
-app-arch/GZIP            1.0     G.ZIP        6,26 МБ Архив утилит/GZIP
-app-misc/MJAR             1.0     M.JAR        720 КБ  Java архив (JAR)
+sys-boot/BIOS            1.0     bios.bin     128 КБ      BIOS образ
+sys-boot/VGABIOS         1.0     vgabios.bin  40 КБ       VGA BIOS образ
+sys-boot/DOSIMG          1.0     DOS.IMG      1440 КБ     DOS образ диска
+sys-cfg/DEFCFG           1.0     DEF.CFG      335 Б       Конфигурация по умолчанию
+sys-cfg/MUSLENV          1.0     MUSL.ENV     274 Б       Окружение musl
+sys-apps/GUI             1.0     GUI.SPH      121 КБ      GUI (.SPH)
+sys-apps/SPDE            1.0     SPDE.SPH     9 КБ        SPDE (.SPH)
+sys-misc/REPOLST         1.0     REPO.LST     3 КБ        Список репозитория
