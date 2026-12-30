@@ -1,5 +1,6 @@
 # NAME                   VERSION FILE.EXT     SIZE        DESCRIPTION
 sys-kernel/KERNEL        0.3     KERNEL.zip   98 КБ       SphOS SRC Kernel
+sys-kernel/ORBKRN        0.3     ORBKERN.ZIP      113 КБ      OrbitaOS SRC Kernel
 sys-boot/BOOT            0.3     boot.bin     512 Б       SphOS Boot
 sys-boot/BUPDATE         1.0     BUPDATE.SPH  2 КБ        Find and update your BOOT.BIN
 sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 2 КБ        Find and update your STAGE2.BIN
