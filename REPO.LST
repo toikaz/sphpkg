@@ -1,68 +1,68 @@
 # NAME                   VERSION FILE.EXT     SIZE        DESCRIPTION
-sys-kernel/KERNEL        0.3     KERNEL.zip   98 KB       SphOS SRC Kernel
-sys-kernel/ORBKRN        0.3     ORBKERN.ZIP  113 KB      OrbitaOS SRC Kernel
-sys-boot/BOOT            0.3     boot.bin     512 B       SphOS Boot
-sys-boot/BUPDATE         1.0     BUPDATE.SPH  2 KB        Find and update your BOOT.BIN
-sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 2 KB        Find and update your STAGE2.BIN
-sys-libs/MUSL            1.0     MUSL.zip     14187 KB    musl C library
-sys-apps/LOGIN           1.0     LOGIN.SPH    5 KB        Login screen (.SPH)
-sys-apps/ORBFETCH        1.0     ORBFETCH.SPG 2 KB        OrbitaOS system fetch (.SPG)
-sys-drv/USBMS            1.0     USBMS.BIN    29 KB       USB Mouse driver for SPWM
+sys-kernel/KERNEL        0.3     KERNEL.zip   98KB        SphOS SRC Kernel
+sys-kernel/ORBKRN        0.3     ORBKERN.ZIP  113KB       OrbitaOS SRC Kernel
+sys-boot/BOOT            0.3     boot.bin     512B        SphOS Boot
+sys-boot/BUPDATE         1.0     BUPDATE.SPH  2KB         Find and update your BOOT.BIN
+sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 2KB         Find and update your STAGE2.BIN
+sys-libs/MUSL            1.0     MUSL.zip     14187KB     musl C library
+sys-apps/LOGIN           1.0     LOGIN.SPH    5KB         Login screen (.SPH)
+sys-apps/ORBFETCH        1.0     ORBFETCH.SPG 2KB         OrbitaOS system fetch (.SPG)
+sys-drv/USBMS            1.0     USBMS.BIN    29KB        USB Mouse driver for SPWM
 
-wm/SPDE                  1.0     SPDE.SPH     381 KB      SpheraOS DE
-wm/SPWM                  1.0     SPWM.SPH     381 KB      SpheraOS Window Manager
-wm/SPWMCFG               1.0     spwm.cfg     367 B       SpheraOS Window Manager cfg
-wm/SPWMASM               1.0     SPWM.ASM     330 KB      SPWM source (FASM)
+wm/SPDE                  1.0     SPDE.SPH     381KB       SpheraOS DE
+wm/SPWM                  1.0     SPWM.SPH     381KB       SpheraOS Window Manager
+wm/SPWMCFG               1.0     spwm.cfg     367B        SpheraOS Window Manager cfg
+wm/SPWMASM               1.0     SPWM.ASM     330KB       SPWM source (FASM)
 
-dev-lang/FASM            1.73    FASM.SPG     105 KB      Flat Assembler (.SPG)
-dev-lang/LUA             1.0     LUA.SPH      223 KB      Lua interpreter (.SPH)
-dev-lang/TCC             1.0     TCCSPG.zip   132 KB      TCC for SPWM (.SPG)
-dev-lang/TCCSRC          1.0     TCC.zip      132 KB      TCC source/package
-dev-lang/JAVA            1.0     JAVA.ELF     530 KB      Java runtime (ELF)
-dev-lang/PYTHON          3.8     PYTHON.ELF   12064 KB    Python runtime (ELF)
-dev-lang/pyzip           3.8     python38.zip 8.88 MB     Python 3.8
+dev-lang/FASM            1.73    FASM.SPG     105KB       Flat Assembler (.SPG)
+dev-lang/LUA             1.0     LUA.SPH      223KB       Lua interpreter (.SPH)
+dev-lang/TCC             1.0     TCCSPG.zip   132KB       TCC for SPWM (.SPG)
+dev-lang/TCCSRC          1.0     TCC.zip      132KB       TCC source/package
+dev-lang/JAVA            1.0     JAVA.ELF     530KB       Java runtime (ELF)
+dev-lang/PYTHON          3.8     PYTHON.ELF   12064KB     Python runtime (ELF)
+dev-lang/pyzip           3.8     python38.zip 8.88MB      Python 3.8
 
-musl/musl.spg            1.0     MUSL.SPG     13.34 KB    musl library SPG (not in repo)
+musl/musl.spg            1.0     MUSL.SPG     13.34KB     musl library SPG (not in repo)
 
-app-arch/UNZIP           1.0     UNZIP.ASM    25 KB       ZIP unpacker source (FASM)
-app-arch/ZIP             1.0     ZIP.ASM      25 KB       ZIP packer source (FASM)
-app-arch/UNZIPSPH        1.0     UNZIPSPH.ASM 25 KB       ZIP unpacker (.SPH, -d <dir>)
-app-arch/ZIPSPH          1.0     ZIPSPH.ASM   25 KB       ZIP packer (.SPH)
-app-arch/GZIP            1.0     G.ZIP        6.26 MB     Utilities/GZIP archive (not in repo)
-app-emulation/HALFIX     1.0     HALFIX.APP   494 KB      Halfix emulator (HALFIX.APP)
-app-emulation/HALFIXZIP  1.0     HALFIX.zip   1666 KB     Halfix emulator (archive)
-app-misc/APP             1.0     APP.zip      19 KB       Application bundle
-app-misc/SOLIS           1.0     SOLIS.zip    23 KB       Solis package
-app-misc/MJAR            1.0     M.JAR        702 KB      Java archive (JAR)
+app-arch/UNZIP           1.0     UNZIP.ASM    25KB        ZIP unpacker source (FASM)
+app-arch/ZIP             1.0     ZIP.ASM      25KB        ZIP packer source (FASM)
+app-arch/UNZIPSPH        1.0     UNZIPSPH.ASM 25KB        ZIP unpacker (.SPH, -d <dir>)
+app-arch/ZIPSPH          1.0     ZIPSPH.ASM   25KB        ZIP packer (.SPH)
+app-arch/GZIP            1.0     G.ZIP        6.26MB      Utilities/GZIP archive (not in repo)
+app-emulation/HALFIX     1.0     HALFIX.APP   494KB       Halfix emulator (HALFIX.APP)
+app-emulation/HALFIXZIP  1.0     HALFIX.zip   1666KB      Halfix emulator (archive)
+app-misc/APP             1.0     APP.zip      19KB        Application bundle
+app-misc/SOLIS           1.0     SOLIS.zip    23KB        Solis package
+app-misc/MJAR            1.0     M.JAR        702KB       Java archive (JAR)
 
-net-misc/TELNET          1.0     TELNET.SPH   26 KB       Telnet client (.SPH)
-net-misc/CURL            1.0     CURL.SPH     89 KB       CURL client (.SPH)
-net-misc/PING            1.0     PING.SPH     3 KB        Ping (.SPH)
-net-misc/NSLOOKUP        1.0     NSLOOKUP.SPH 2 KB        DNS lookup (.SPH)
-net-misc/IP              1.0     IP.SPH       1 KB        IP config (.SPH)
-www-servers/HTTPD        1.0     HTTPD.SPH    35 KB       HTTP file server (.SPH)
-www-client/sphbrow       8.0     SPHBROW.SPG  121 KB      Browser for spwm
-net-daemon/NETD          1.0     NETD.SPH     15 KB       Network daemon (.SPH)
+net-misc/TELNET          1.0     TELNET.SPH   26KB        Telnet client (.SPH)
+net-misc/CURL            1.0     CURL.SPH     89KB        CURL client (.SPH)
+net-misc/PING            1.0     PING.SPH     3KB         Ping (.SPH)
+net-misc/NSLOOKUP        1.0     NSLOOKUP.SPH 2KB         DNS lookup (.SPH)
+net-misc/IP              1.0     IP.SPH       1KB         IP config (.SPH)
+www-servers/HTTPD        1.0     HTTPD.SPH    35KB        HTTP file server (.SPH)
+www-client/sphbrow       8.0     SPHBROW.SPG  121KB       Browser for spwm
+net-daemon/NETD          1.0     NETD.SPH     15KB        Network daemon (.SPH)
 
-games-fps/DOOMAPP        1.0     DOOM.APP     407 KB      DOOM app for SPWM
-games-fps/DOOMSPH        1.0     DOOM.SPH     400 KB      DOOM (.SPH)
-games-fps/DOOM1WAD       1.0     DOOM1.WAD    23026 KB    DOOM shareware WAD data
+games-fps/DOOMAPP        1.0     DOOM.APP     407KB       DOOM app for SPWM
+games-fps/DOOMSPH        1.0     DOOM.SPH     400KB       DOOM (.SPH)
+games-fps/DOOM1WAD       1.0     DOOM1.WAD    23026KB     DOOM shareware WAD data
 
-media-video/SPVPLAY      1.0     SPVPLAY.SPG  7 KB        Video Player
-media-video/testmp4      1.0     test.spv     4568 KB     Test .spv
-media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  36 KB       PNG to BMP (FASM)
-media-gfx/testpng        1.0     testpng.png  1814 KB     PNG test
+media-video/SPVPLAY      1.0     SPVPLAY.SPG  7KB         Video Player
+media-video/testmp4      1.0     test.spv     4568KB      Test .spv
+media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  36KB        PNG to BMP (FASM)
+media-gfx/testpng        1.0     testpng.png  1814KB      PNG test
 
-wall/WALL1               1.0     WALL1.BMP    769 KB      BMP Wallpaper
-wall/WALL2               1.0     WALL2.BMP    63 KB       BMP Wallpaper
-wall/test3               1.0     test3.bmp    991 KB      BMP test 3
-wall/test2               1.0     test2.bmp    3072 KB     BMP test 2
+wall/WALL1               1.0     WALL1.BMP    769KB       BMP Wallpaper
+wall/WALL2               1.0     WALL2.BMP    63KB        BMP Wallpaper
+wall/test3               1.0     test3.bmp    991KB       BMP test 3
+wall/test2               1.0     test2.bmp    3072KB      BMP test 2
 
-sys-boot/BIOS            1.0     bios.bin     128 KB      BIOS image
-sys-boot/VGABIOS         1.0     vgabios.bin  40 KB       VGA BIOS image
-sys-boot/DOSIMG          1.0     DOS.IMG      1440 KB     DOS disk image
-sys-cfg/DEFCFG           1.0     DEF.CFG      335 B       Default configuration
-sys-cfg/MUSLENV          1.0     MUSL.ENV     274 B       musl environment
-sys-apps/GUI             1.0     GUI.SPH      121 KB      GUI (.SPH)
-sys-apps/SPDE            1.0     SPDE.SPH     9 KB        SPDE (.SPH)
-sys-misc/REPOLST         1.0     REPO.LST     3 KB        Repository list
+sys-boot/BIOS            1.0     bios.bin     128KB       BIOS image
+sys-boot/VGABIOS         1.0     vgabios.bin  40KB        VGA BIOS image
+sys-boot/DOSIMG          1.0     DOS.IMG      1440KB      DOS disk image
+sys-cfg/DEFCFG           1.0     DEF.CFG      335B        Default configuration
+sys-cfg/MUSLENV          1.0     MUSL.ENV     274B        musl environment
+sys-apps/GUI             1.0     GUI.SPH      121KB       GUI (.SPH)
+sys-apps/SPDE            1.0     SPDE.SPH     9KB         SPDE (.SPH)
+sys-misc/REPOLST         1.0     REPO.LST     3KB         Repository list
