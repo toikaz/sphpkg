@@ -77,7 +77,7 @@ TERM_LINES      equ 128
 TERM_MIN_COLS   equ 20
 TERM_MIN_ROWS   equ 4
 TERM_IN_MAX     equ 512
-TERM_HIST_MAX   equ 8
+TERM_HIST_MAX   equ 16
 CAT_BUF_MAX     equ 256
 
 C_BLACK         equ 0
@@ -123,15 +123,41 @@ sph_entry:
     call drain_keys
     cmp dword [mouse_enabled], 0
     je .no_mouse
+    mov ecx, 8
+.mpoll_lp:
+    push ecx
+    mov eax, [prev_btn]
+    push eax
     call poll_mouse
+    pop eax
+    pop ecx
+    cmp eax, [prev_btn]
+    jne .no_mouse
+    dec ecx
+    jnz .mpoll_lp
 .no_mouse:
     call animate_clock
     call animate_active_app
     cmp dword [dirty], 0
-    je .idle
+    je .chk_cur_only
     call redraw
     mov dword [dirty], 0
+    mov dword [mouse_only_dirty], 0
+    jmp .idle
+.chk_cur_only:
+    cmp dword [drag_ghost_dirty], 0
+    je .chk_cur_only2
+    call redraw_drag_ghost
+    mov dword [drag_ghost_dirty], 0
+    mov dword [mouse_only_dirty], 0
+    jmp .idle
+.chk_cur_only2:
+    cmp dword [mouse_only_dirty], 0
+    je .idle
+    call redraw_cursor_only
+    mov dword [mouse_only_dirty], 0
 .idle:
+    call maybe_flush_cfg
     mov ebx, 4
     SPH_CALL API_SLEEP
     jmp .main
@@ -584,7 +610,7 @@ poll_mouse:
 .m_moved:
     mov [mouse_x], edx
     mov [mouse_y], eax
-    mov dword [dirty], 1
+    mov dword [mouse_only_dirty], 1
 
     cmp dword [resizing_win], -1
     je .check_drag
@@ -646,7 +672,7 @@ poll_mouse:
     jle .dx_hi
     mov eax, ecx
 .dx_hi:
-    mov [edi+W_X], eax
+    mov [drag_ghost_x], eax
 
     pop ebx
     sub ebx, [drag_off_y]
@@ -665,8 +691,8 @@ poll_mouse:
     jle .dy_hi
     mov ebx, ecx
 .dy_hi:
-    mov [edi+W_Y], ebx
-    mov dword [dirty], 1
+    mov [drag_ghost_y], ebx
+    mov dword [drag_ghost_dirty], 1
     jmp .check_btn
 
 .pop_check_btn:
@@ -739,14 +765,29 @@ poll_mouse:
     mov eax, [dragging_win]
     cmp eax, -1
     je .chk_rel_res
+    cmp dword [drag_ghost_on], 0
+    je .rel_no_ghost
+    push eax
+    call win_ptr
+    mov ecx, [drag_ghost_x]
+    mov [edi+W_X], ecx
+    mov ecx, [drag_ghost_y]
+    mov [edi+W_Y], ecx
+    pop eax
+    mov dword [drag_ghost_on], 0
+    mov dword [drag_ghost_dirty], 0
+    mov dword [dirty], 1
+.rel_no_ghost:
     call win_save_rect
-    call save_winpos_cfg
+    mov dword [winpos_dirty], 1
+    mov dword [cfg_flush_ticks], 0
 .chk_rel_res:
     mov eax, [resizing_win]
     cmp eax, -1
     je .clr_drag_res
     call win_save_rect
-    call save_winpos_cfg
+    mov dword [winpos_dirty], 1
+    mov dword [cfg_flush_ticks], 0
 .clr_drag_res:
     mov dword [dragging_win], -1
     mov dword [resizing_win], -1
@@ -965,6 +1006,16 @@ handle_mouse_click:
     mov eax, [nwin]
     dec eax
     mov [dragging_win], eax
+    mov eax, [edi+W_X]
+    mov [drag_ghost_x], eax
+    mov eax, [edi+W_Y]
+    mov [drag_ghost_y], eax
+    mov eax, [edi+W_W]
+    mov [drag_ghost_w], eax
+    mov eax, [edi+W_H]
+    mov [drag_ghost_h], eax
+    mov dword [drag_ghost_on], 0
+    mov dword [drag_ghost_dirty], 0
     mov eax, [mouse_x]
     sub eax, [edi+W_X]
     mov [drag_off_x], eax
@@ -1259,7 +1310,7 @@ handle_key:
     jnz near .done
 
 .spwm_chk_ctrl_binds:
-    ; User-defined binds from SPWM.CFG (bind=ctrl+<letter>:<cmd>)
+    ; User-defined binds from SPWM.CFG (bind=ctrl+&lt;letter&gt;:&lt;cmd&gt;)
     call spwm_check_binds
     test eax, eax
     jnz near .done
@@ -1372,9 +1423,9 @@ handle_key:
     ; Esc no longer exits GUI (use Start -> Exit or Terminal 'exit')
     cmp ebp, 0x0B                   ; Ctrl+K -> закрыть активное окно
     je .k_close
-    cmp ebp, 0x19                   ; Ctrl+Y -> second terminal
+    cmp ebp, 0x19                   ; Ctrl+Y -> disabled (was: second terminal)
     jne .k_no_newterm
-    call new_terminal
+    ; call new_terminal
     jmp .done
 .k_no_newterm:
 
@@ -1894,16 +1945,23 @@ close_win:
     imul edx, edx, WIN_SIZE
     lea esi, [wins+edx]
     call win_save_rect
-    call save_winpos_cfg
+    mov dword [winpos_dirty], 1
+    mov dword [cfg_flush_ticks], 0
     cmp dword [esi+W_TYPE], T_TERM
     jne .cw_not_term
-    push edi
-    mov edi, esi
-    call save_term_size_from_edi
-    pop edi
+    mov eax, [esi+W_W]
+    mov ebx, [esi+W_H]
+    mov [def_rects + T_TERM * 16 + 8], eax
+    mov [def_rects + T_TERM * 16 + 12], ebx
+    mov dword [term_cfg_buf + 0], 0x4D525453 ; 'STRM'
+    mov [term_cfg_buf + 4], eax
+    mov [term_cfg_buf + 8], ebx
+    mov dword [term_cfg_dirty], 1
 .cw_not_term:
     cmp dword [esi+W_TYPE], T_APP
     jne .no_app_slot
+    mov dword [TC_APP_BUF], 0
+    mov dword [tc_app_active], 0
     mov ecx, [esi+W_APP]
     cmp ecx, -1
     je .no_app_slot
@@ -2058,7 +2116,10 @@ new_terminal:
     call term_store             ; keep the other terminal
     mov [term_active], eax      ; live block is reused, then reset
     mov dword [term_hist_cnt], 0
-    mov dword [term_hist_pos], -1
+    mov dword [term_hist_pos], 0
+    mov dword [term_in_cur], 0
+    mov dword [term_draft_len], 0
+    mov byte [term_draft], 0
     mov dword [term_ansi_state], 0
     mov dword [term_ansi_bold], 0
     mov byte [term_cur_color], C_WHITE
@@ -2487,6 +2548,7 @@ palette_set:
     call mac_apply_dac
 .pal_done:
     call hypr_apply_dac
+    mov dword [tc_pal_dirty], 1
     popad
     ret
 
@@ -3069,15 +3131,42 @@ animate_clock:
 
 animate_active_app:
     push eax
+    push ebx
+    push edx
     call focused_type
     cmp eax, T_APP
     jne .done
+    ; Check if focused T_APP is a .SPG (app_slot_is_spg[slot] != 0)
+    mov eax, [nwin]
+    test eax, eax
+    jz .done
+    dec eax
+    imul eax, eax, WIN_SIZE
+    mov ebx, [wins + eax + W_APP]
+    cmp ebx, -1
+    je .done
+    cmp dword [app_slot_is_spg + ebx*4], 0
+    je .legacy_app
+    ; .SPG: never starve mouse moves; slow idle refresh (60 ticks)
+    cmp dword [mouse_only_dirty], 0
+    jne .done
+    cmp dword [drag_ghost_dirty], 0
+    jne .done
+    inc dword [anim_div]
+    cmp dword [anim_div], 60
+    jb .done
+    mov dword [anim_div], 0
+    mov dword [dirty], 1
+    jmp .done
+.legacy_app:
     inc dword [anim_div]
     cmp dword [anim_div], 3
     jb .done
     mov dword [anim_div], 0
     mov dword [dirty], 1
 .done:
+    pop edx
+    pop ebx
     pop eax
     ret
 
@@ -3086,6 +3175,7 @@ animate_active_app:
 ; =============================================================================
 redraw:
     pushad
+    mov dword [tc_app_active], 0
     mov dword [clip_l], 0
     mov dword [clip_t], 0
     mov dword [clip_r], SCR_W
@@ -3121,8 +3211,10 @@ redraw:
     call draw_start_menu
 
 .cursor:
+    mov dword [cur_saved_valid], 0
     cmp dword [mouse_enabled], 0
     je .blit
+    call cursor_save_bg
     call draw_mouse_cursor
 
 .blit:
@@ -6609,6 +6701,11 @@ files_open_selected:
     jnz .open_spg
 
     mov esi, name83_fmt
+    call is_sph_ext
+    test eax, eax
+    jnz .open_sph
+
+    mov esi, name83_fmt
     call notes_open_file
     mov eax, T_NOTES
     call show_window
@@ -6628,6 +6725,33 @@ files_open_selected:
     call redraw
     mov esi, name83_fmt
     call spg_launch
+    call term_prompt
+    mov dword [dirty], 1
+    jmp .done
+
+.open_sph:
+    mov eax, T_TERM
+    call show_window
+    mov dword [sph_cmd_buf], 'RUN '
+    mov esi, name83_fmt
+    mov edi, sph_cmd_buf + 4
+    mov ecx, 120
+.osph_cp:
+    lodsb
+    stosb
+    test al, al
+    jz .osph_go
+    loop .osph_cp
+    mov byte [edi], 0
+.osph_go:
+    mov al, 10
+    call term_putc
+    mov esi, sph_cmd_buf
+    call term_puts
+    mov al, 10
+    call term_putc
+    mov esi, sph_cmd_buf
+    call term_shell
     call term_prompt
     mov dword [dirty], 1
     jmp .done
@@ -7412,6 +7536,12 @@ winpos_cfg_buf  times 132 db 0
 
 save_winpos_cfg:
     pushad
+    cld
+    mov esi, def_rects
+    mov edi, winpos_cfg_buf + 4
+    mov ecx, 32
+    repe cmpsd
+    je .swp_done
     mov dword [winpos_cfg_buf], 0x534F5057 ; 'WPOS'
     mov esi, def_rects
     mov edi, winpos_cfg_buf + 4
@@ -7425,8 +7555,67 @@ save_winpos_cfg:
     SPH_CALL API_WRITEFILE
     mov ebx, path
     SPH_CALL API_CHDIR
+.swp_done:
+    mov dword [winpos_dirty], 0
     popad
     ret
+
+maybe_flush_cfg:
+    cmp dword [dragging_win], -1
+    jne .mfc_reset
+    cmp dword [resizing_win], -1
+    jne .mfc_reset
+    cmp dword [winpos_dirty], 0
+    jne .mfc_tick
+    cmp dword [term_cfg_dirty], 0
+    je .mfc_ret
+.mfc_tick:
+    inc dword [cfg_flush_ticks]
+    cmp dword [cfg_flush_ticks], 500
+    jb .mfc_ret
+    call flush_cfg_now
+    ret
+.mfc_reset:
+    mov dword [cfg_flush_ticks], 0
+.mfc_ret:
+    ret
+
+flush_cfg_now:
+    pushad
+    mov dword [cfg_flush_ticks], 0
+    cmp dword [winpos_dirty], 0
+    je .fcn_term
+    call save_winpos_cfg
+.fcn_term:
+    cmp dword [term_cfg_dirty], 0
+    je .fcn_done
+    mov dword [term_cfg_dirty], 0
+    mov eax, [term_cfg_buf + 4]
+    mov ebx, [term_cfg_buf + 8]
+    cmp eax, [term_saved_w]
+    jne .fcn_write_term
+    cmp ebx, [term_saved_h]
+    je .fcn_done
+.fcn_write_term:
+    mov [term_saved_w], eax
+    mov [term_saved_h], ebx
+    mov ebx, root_path
+    SPH_CALL API_CHDIR
+    mov ebx, str_term_cfg
+    mov ecx, term_cfg_buf
+    mov edx, 12
+    SPH_CALL API_WRITEFILE
+    mov ebx, path
+    SPH_CALL API_CHDIR
+.fcn_done:
+    popad
+    ret
+
+winpos_dirty    dd 0
+term_cfg_dirty  dd 0
+cfg_flush_ticks dd 0
+term_saved_w    dd -1
+term_saved_h    dd -1
 
 load_winpos_cfg:
     pushad
@@ -8351,7 +8540,12 @@ term_init:
     mov dword [term_cur_y], 0
     mov dword [term_top_line], 0
     mov dword [term_in_len], 0
+    mov dword [term_in_cur], 0
     mov byte [term_in], 0
+    mov dword [term_draft_len], 0
+    mov byte [term_draft], 0
+    mov eax, [term_hist_cnt]
+    mov [term_hist_pos], eax
     mov esi, str_term_banner
     call term_puts
     mov al, 10
@@ -8760,14 +8954,179 @@ term_prompt:
     popad
     ret
 
+term_move_left:
+    pushad
+    test ecx, ecx
+    jz .done
+.loop:
+    cmp dword [term_cur_x], 0
+    jg .dec_x
+    cmp dword [term_cur_y], 0
+    je .done
+    dec dword [term_cur_y]
+    mov eax, [term_cols]
+    dec eax
+    mov [term_cur_x], eax
+    jmp .next
+.dec_x:
+    dec dword [term_cur_x]
+.next:
+    dec ecx
+    jnz .loop
+.done:
+    call term_sync_scroll
+    popad
+    ret
+
+term_move_right:
+    pushad
+    test ecx, ecx
+    jz .done
+    mov edx, [term_cols]
+.loop:
+    mov eax, [term_cur_x]
+    inc eax
+    cmp eax, edx
+    jb .set_x
+    cmp dword [term_cur_y], TERM_LINES - 1
+    jae .done
+    mov dword [term_cur_x], 0
+    inc dword [term_cur_y]
+    jmp .next
+.set_x:
+    mov [term_cur_x], eax
+.next:
+    dec ecx
+    jnz .loop
+.done:
+    call term_sync_scroll
+    popad
+    ret
+
+term_put_slice:
+    push eax
+    push ecx
+    push esi
+    test ecx, ecx
+    jz .done
+.loop:
+    lodsb
+    call term_putc
+    dec ecx
+    jnz .loop
+.done:
+    pop esi
+    pop ecx
+    pop eax
+    ret
+
+term_copy_cstr:
+    push eax
+    push esi
+    push edi
+    xor ecx, ecx
+.loop:
+    cmp ecx, TERM_IN_MAX - 1
+    jae .done
+    mov al, [esi + ecx]
+    test al, al
+    jz .done
+    mov [edi + ecx], al
+    inc ecx
+    jmp .loop
+.done:
+    mov byte [edi + ecx], 0
+    pop edi
+    pop esi
+    pop eax
+    ret
+
+term_str_eq:
+    push eax
+    push ecx
+    xor ecx, ecx
+.loop:
+    mov al, [esi + ecx]
+    cmp al, [edi + ecx]
+    jne .ne
+    test al, al
+    jz .eq
+    inc ecx
+    jmp .loop
+.eq:
+    cmp eax, eax                    ; ZF=1
+    pop ecx
+    pop eax
+    ret
+.ne:
+    or ecx, 1                       ; ZF=0
+    pop ecx
+    pop eax
+    ret
+
+term_hist_save:
+    pushad
+    mov esi, term_in
+    cmp byte [esi], 0
+    je .done
+
+    mov eax, [term_hist_cnt]
+    test eax, eax
+    jz .store
+    dec eax
+    imul eax, TERM_IN_MAX
+    lea edi, [term_hist + eax]
+    call term_str_eq
+    je .done
+
+.store:
+    mov eax, [term_hist_cnt]
+    cmp eax, TERM_HIST_MAX
+    jb .append
+
+    ; History full: shift slots 1..15 down to 0..14
+    cld
+    mov esi, term_hist + TERM_IN_MAX
+    mov edi, term_hist
+    mov ecx, ((TERM_HIST_MAX - 1) * TERM_IN_MAX) / 4
+    rep movsd
+    mov eax, TERM_HIST_MAX - 1
+    jmp .copy_in
+
+.append:
+    inc dword [term_hist_cnt]
+
+.copy_in:
+    imul eax, TERM_IN_MAX
+    lea edi, [term_hist + eax]
+    mov esi, term_in
+    call term_copy_cstr
+.done:
+    popad
+    ret
+
 term_key:
     cmp eax, 0x149                  ; PgUp
     je .pgup
     cmp eax, 0x151                  ; PgDn
     je .pgdn
-    cmp eax, 8
+    cmp eax, 0x148                  ; Up (history prev)
+    je .hist_up
+    cmp eax, 0x150                  ; Down (history next / draft)
+    je .hist_down
+    cmp eax, 0x14B                  ; Left
+    je .left
+    cmp eax, 0x14D                  ; Right
+    je .right
+    cmp eax, 0x147                  ; Home
+    je .home
+    cmp eax, 0x14F                  ; End
+    je .end
+    cmp eax, 0x153                  ; Delete
+    je .delete
+    cmp eax, 8                      ; Backspace
     je .bs
-    cmp eax, 13
+    cmp eax, 13                     ; Enter
     je .enter
     cmp eax, 10
     je .enter
@@ -8775,14 +9134,42 @@ term_key:
     jb .done
     cmp eax, 126
     ja .done
-    mov ecx, [term_in_len]
-    cmp ecx, TERM_IN_MAX - 2
+
+    ; Insert printable ASCII char (AL) at term_in_cur
+    mov edx, [term_in_len]
+    cmp edx, TERM_IN_MAX - 2
     jae .done
-    mov [term_in + ecx], al
-    inc dword [term_in_len]
-    mov byte [term_in + ecx + 1], 0
-    call term_putc
+    mov ebx, [term_in_cur]
+    cmp ebx, edx
+    jbe .ins_cur_ok
+    mov ebx, edx
+    mov [term_in_cur], ebx
+.ins_cur_ok:
+    mov ecx, edx
+.ins_shift:
+    cmp ecx, ebx
+    jbe .ins_put
+    mov ah, [term_in + ecx - 1]
+    mov [term_in + ecx], ah
+    dec ecx
+    jmp .ins_shift
+.ins_put:
+    mov [term_in + ebx], al
+    inc edx
+    mov [term_in_len], edx
+    mov byte [term_in + edx], 0
+    ; Redraw from ebx to new end edx
+    lea esi, [term_in + ebx]
+    mov ecx, edx
+    sub ecx, ebx
+    call term_put_slice
+    inc ebx
+    mov [term_in_cur], ebx
+    mov ecx, edx
+    sub ecx, ebx
+    call term_move_left
     ret
+
 .pgup:
     cmp dword [term_top_line], 0
     je .done
@@ -8801,21 +9188,174 @@ term_key:
 .clamp_zero:
     mov dword [term_top_line], 0
     ret
-.bs:
-    cmp dword [term_in_len], 0
+
+.left:
+    cmp dword [term_in_cur], 0
     je .done
-    dec dword [term_in_len]
+    dec dword [term_in_cur]
+    mov ecx, 1
+    call term_move_left
+    ret
+
+.right:
+    mov eax, [term_in_cur]
+    cmp eax, [term_in_len]
+    jae .done
+    inc dword [term_in_cur]
+    mov ecx, 1
+    call term_move_right
+    ret
+
+.home:
+    mov ecx, [term_in_cur]
+    test ecx, ecx
+    jz .done
+    call term_move_left
+    mov dword [term_in_cur], 0
+    ret
+
+.end:
+    mov eax, [term_in_len]
+    mov ecx, eax
+    sub ecx, [term_in_cur]
+    jbe .done
+    call term_move_right
+    mov [term_in_cur], eax
+    ret
+
+.bs:
+    cmp dword [term_in_cur], 0
+    je .done
+    dec dword [term_in_cur]
+    mov ecx, 1
+    call term_move_left
+    jmp .del_at_cur
+
+.delete:
+    mov eax, [term_in_cur]
+    cmp eax, [term_in_len]
+    jae .done
+
+.del_at_cur:
+    mov ebx, [term_in_cur]
+    mov edx, [term_in_len]
+    dec edx
+    mov [term_in_len], edx
+    mov ecx, ebx
+.del_shift:
+    cmp ecx, edx
+    jae .del_redraw
+    mov al, [term_in + ecx + 1]
+    mov [term_in + ecx], al
+    inc ecx
+    jmp .del_shift
+.del_redraw:
+    mov byte [term_in + edx], 0
+    lea esi, [term_in + ebx]
+    mov ecx, edx
+    sub ecx, ebx
+    call term_put_slice
+    mov al, ' '
+    call term_putc
+    mov ecx, edx
+    sub ecx, ebx
+    inc ecx
+    call term_move_left
+    ret
+
+.hist_up:
+    mov eax, [term_hist_cnt]
+    test eax, eax
+    jz .done
+    mov ebx, [term_hist_pos]
+    cmp ebx, 0
+    jl .hu_clamp
+    cmp ebx, eax
+    jbe .hu_pos_ok
+.hu_clamp:
+    mov ebx, eax
+    mov [term_hist_pos], ebx
+.hu_pos_ok:
+    test ebx, ebx
+    jz .done
+    cmp ebx, eax
+    jne .hu_go
+    ; Save current unsent line as draft
+    mov edx, [term_in_len]
+    mov byte [term_in + edx], 0
+    mov esi, term_in
+    mov edi, term_draft
+    call term_copy_cstr
+    mov [term_draft_len], ecx
+.hu_go:
+    dec ebx
+    mov [term_hist_pos], ebx
+    mov eax, ebx
+    imul eax, TERM_IN_MAX
+    lea eax, [term_hist + eax]
+    jmp .replace_line
+
+.hist_down:
+    mov eax, [term_hist_cnt]
+    mov ebx, [term_hist_pos]
+    cmp ebx, 0
+    jl .done
+    cmp ebx, eax
+    jae .done
+    inc ebx
+    mov [term_hist_pos], ebx
+    cmp ebx, eax
+    je .hd_draft
+    mov eax, ebx
+    imul eax, TERM_IN_MAX
+    lea eax, [term_hist + eax]
+    jmp .replace_line
+.hd_draft:
+    mov eax, term_draft
+
+.replace_line:
+    ; EAX = source null-terminated string to load into term_in
+    mov ecx, [term_in_cur]
+    call term_move_left             ; move cursor to column 0 of input
+    push dword [term_in_len]        ; save old_len
+
+    mov esi, eax
+    mov edi, term_in
+    call term_copy_cstr             ; ECX = new_len
+    mov [term_in_len], ecx
+    mov [term_in_cur], ecx
+
+    mov esi, term_in
+    call term_put_slice             ; print new line
+
+    pop edx                         ; old_len
+    cmp ecx, edx
+    jae .done
+    sub edx, ecx                    ; extra = old_len - new_len
+    mov ecx, edx
+.clr_loop:
+    mov al, ' '
+    call term_putc
+    dec ecx
+    jnz .clr_loop
+    mov ecx, edx
+    call term_move_left
+    ret
+
+.enter:
     mov ecx, [term_in_len]
     mov byte [term_in + ecx], 0
-    mov al, 8
-    call term_putc
-    ret
-.enter:
+    call term_hist_save
     mov al, 10
     call term_putc
     call term_exec_cmd
     mov dword [term_in_len], 0
+    mov dword [term_in_cur], 0
     mov byte [term_in], 0
+    mov dword [term_draft_len], 0
+    mov byte [term_draft], 0
+    mov eax, [term_hist_cnt]
+    mov [term_hist_pos], eax
     call term_prompt
 .done:
     ret
@@ -9041,6 +9581,36 @@ term_exec_cmd:
     call app_launch
     jmp .done
 .not_app_cmd:
+    ; Try running .SPG directly by name (e.g. "fasm.spg test.asm")
+    mov esi, term_cmd_buf
+    call is_spg_ext
+    test eax, eax
+    jz .not_spg_cmd
+    mov esi, term_in
+    call spg_launch
+    jmp .done
+.not_spg_cmd:
+    ; Try running .SPH directly by name (e.g. "sphpkg.sph sync")
+    mov esi, term_cmd_buf
+    call is_sph_ext
+    test eax, eax
+    jz .not_sph_cmd
+    mov dword [sph_cmd_buf], 'RUN '
+    mov esi, term_in
+    mov edi, sph_cmd_buf + 4
+    mov ecx, 120
+.tsph_cp:
+    lodsb
+    stosb
+    test al, al
+    jz .tsph_go
+    loop .tsph_cp
+    mov byte [edi], 0
+.tsph_go:
+    mov esi, sph_cmd_buf
+    call term_shell
+    jmp .done
+.not_sph_cmd:
     ; Everything else is executed by the kernel shell itself, with its text
     ; output redirected into the terminal buffer. This keeps GUI and kernel
     ; command sets in sync (WRITE, MKDIR, DEL, CP, FREE, UNAME, ...).
@@ -9492,6 +10062,12 @@ term_shell:
     mov ecx, term_shell_buf
     mov edx, SHELL_BUF_MAX
     SPH_CALL API_SHELL
+    push eax
+    cmp dword [tc_on], 0
+    je .ts_no_tc
+    call tc_resume_mode
+.ts_no_tc:
+    pop eax
     cmp eax, -1
     je .err
     mov [term_shell_len], eax
@@ -9580,6 +10156,7 @@ gui_exit:
     mov ebx, 0
     SPH_CALL API_VIDEO
     xor eax, eax
+    call flush_cfg_now
     SPH_CALL API_EXIT
     ret
 
@@ -9966,13 +10543,48 @@ spg_api_args:
     mov eax, spg_args
     ret
 
-spg_api_poll_key:
+spg_pump_mouse:
+    pushad
+    mov ecx, 8
+.spm_lp:
+    push ecx
+    mov eax, [prev_btn]
+    push eax
     call poll_mouse
+    pop eax
+    pop ecx
+    cmp eax, [prev_btn]
+    jne .spm_draw
+    dec ecx
+    jnz .spm_lp
+.spm_draw:
     cmp dword [dirty], 0
-    je .pk_key
+    je .spm_ghost
     call redraw
     mov dword [dirty], 0
-.pk_key:
+    mov dword [drag_ghost_dirty], 0
+    mov dword [mouse_only_dirty], 0
+    popad
+    ret
+.spm_ghost:
+    cmp dword [drag_ghost_dirty], 0
+    je .spm_cur
+    call redraw_drag_ghost
+    mov dword [drag_ghost_dirty], 0
+    mov dword [mouse_only_dirty], 0
+    popad
+    ret
+.spm_cur:
+    cmp dword [mouse_only_dirty], 0
+    je .spm_done
+    call redraw_cursor_only
+    mov dword [mouse_only_dirty], 0
+.spm_done:
+    popad
+    ret
+
+spg_api_poll_key:
+    call spg_pump_mouse
     SPH_CALL API_KEY
     ret
 
@@ -9982,11 +10594,7 @@ spg_api_wait_key:
     push edx
     push esi
 .wk_loop:
-    call poll_mouse
-    cmp dword [dirty], 0
-    je .wk_key
-    call redraw
-    mov dword [dirty], 0
+    call spg_pump_mouse
 .wk_key:
     SPH_CALL API_KEY
     cmp eax, -1
@@ -10146,6 +10754,8 @@ spg_api_win_present:
     mov dword [dirty], 1
     call redraw
     mov dword [dirty], 0
+    mov dword [drag_ghost_dirty], 0
+    mov dword [mouse_only_dirty], 0
     popad
     ret
 
@@ -10190,11 +10800,7 @@ spg_api_win_poll:
     push edx
     push esi
     mov [spg_tmp_slot], eax
-    call poll_mouse
-    cmp dword [dirty], 0
-    je .wp_chk
-    call redraw
-    mov dword [dirty], 0
+    call spg_pump_mouse
 .wp_chk:
     mov ebx, [spg_tmp_slot]
     xor ecx, ecx
@@ -10512,7 +11118,7 @@ spg_api_win_mouse:
     push edx
     push esi
     push eax
-    call poll_mouse
+    call spg_pump_mouse
     pop ebx                         ; EBX = slot
     xor ecx, ecx
 .wm_scan:
@@ -10861,6 +11467,20 @@ draw_app_client:
     mov eax, APP_FN_DRAW
     call app_call_hook
     cld
+    cmp dword [TC_APP_BUF], TC_APP_MAG
+    jne .no_tc_app
+    cmp dword [TC_APP_BUF+12], 0
+    je .no_tc_app
+    mov eax, [cli_x]
+    mov [tc_app_x], eax
+    mov eax, [cli_y]
+    mov [tc_app_y], eax
+    mov eax, [cli_w]
+    mov [tc_app_w], eax
+    mov eax, [cli_h]
+    mov [tc_app_h], eax
+    mov dword [tc_app_active], 1
+.no_tc_app:
 
     ; Stretch-blit if window client area differs from app_w x app_h
     mov eax, [cli_w]
@@ -11111,8 +11731,8 @@ str_term_help_tip db 'HELP, PgUp/PgDn scroll, CD/CAT/OPEN', 0
 str_term_prompt db '> ', 0
 
 str_cmd_help1   db 'HELP CLS VER TIME DATE PWD', 0
-str_cmd_help2   db 'LS DIR CD <d> CAT <f> WIN MAX', 0
-str_cmd_help3   db 'OPEN/RUN <app> ECHO <txt> EXIT', 0
+str_cmd_help2   db 'LS DIR CD &lt;d&gt; CAT &lt;f&gt; WIN MAX', 0
+str_cmd_help3   db 'OPEN/RUN &lt;app&gt; ECHO &lt;txt&gt; EXIT', 0
 str_cmd_help4   db 'WRITE APPEND TOUCH MKDIR RMDIR', 0
 str_cmd_help5   db 'DEL REN CP MOVE SYNC FREE DISK', 0
 str_cmd_help6   db 'UNAME MEM WHOAMI UPTIME HEAD', 0
@@ -11126,7 +11746,7 @@ str_cmd_nofile  db 'File not found', 0
 str_cd_notfound db 'cd: directory not found', 0
 str_ls_notfound db 'ls: directory not found', 0
 ls_did_cd       db 0
-str_cmd_usage_cat db 'Usage: CAT <filename>', 0
+str_cmd_usage_cat db 'Usage: CAT &lt;filename&gt;', 0
 str_cmd_usage_open db 'Apps: files clock paint notes setup term', 0
 str_cmd_usage_run db 'Usage: RUN <app|file.app>', 0
 str_term_trunc  db '[output truncated]', 0
@@ -11153,7 +11773,7 @@ cmd_win         db 'WIN', 0
 ;   alias                         -> list all aliases
 ;   alias "cmd1 | cmd2" "name"    -> define/update alias
 ;   unalias name                  -> remove alias
-;   <name> [args...]              -> run chain, appending [args...] to last cmd
+;   &lt;name&gt; [args...]              -> run chain, appending [args...] to last cmd
 ; ---------------------------------------------------------------------------
 ALIAS_MAX       equ 16
 ALIAS_NAME_LEN  equ 24
@@ -12010,8 +12630,11 @@ paint_bmp_pal    times 256*4 db 0
 term_ctx_begin:
 term_in_len     dd 0
 term_in         times TERM_IN_MAX db 0
+term_in_cur     dd 0
+term_draft_len  dd 0
+term_draft      times TERM_IN_MAX db 0
 term_hist_cnt   dd 0
-term_hist_pos   dd -1
+term_hist_pos   dd 0
 term_hist       times TERM_HIST_MAX*TERM_IN_MAX db 0
 cat_buf         times CAT_BUF_MAX db 0
 
@@ -13911,6 +14534,7 @@ wall_apply_dac:
     lodsb
     out dx, al
     loop .lp
+    mov dword [tc_pal_dirty], 1
     popad
     ret
 
@@ -14396,7 +15020,7 @@ hypr_init_theme:
     mov dword [spwm_bar_pos], SPWM_BAR_POS_TOP
     mov dword [spwm_ws_count], 9
     mov dword [spwm_cur_ws], 0
-    mov dword [spwm_grid_size], 24
+    mov dword [spwm_grid_size], 0
     mov dword [spwm_border_w], 2
     mov dword [spwm_inner_border], 1
     mov dword [spwm_tiling], 0          ; 0=floating (2bwm), 1=tiling
@@ -14432,6 +15056,7 @@ hypr_apply_dac:
     lodsb
     out dx, al
     loop .sp_dac_loop
+    mov dword [tc_pal_dirty], 1
     popad
     ret
 
@@ -15914,7 +16539,7 @@ spwm_apply_kv:
 ; ESI, EDI -> EAX=1 if equal zero-terminated strings, else 0
 
 ; =============================================================================
-;  Custom SPWM.CFG keybinds: bind=ctrl+<a..z>:<command>
+;  Custom SPWM.CFG keybinds: bind=ctrl+<a..z>:&lt;command&gt;
 ;  Smart 'run': .app launches directly via app_launch (no terminal);
 ;               .spg or any other command opens Sphera Term and runs it.
 ; =============================================================================
@@ -16041,7 +16666,7 @@ spwm_check_binds:
     ret
 
 ; Executes bind command at ESI:
-;   "run <path>.app" -> direct app_launch (NO terminal)
+;   "run &lt;path&gt;.app" -> direct app_launch (NO terminal)
 ;   anything else    -> open Sphera Term, run command via term_exec_cmd
 spwm_exec_bind:
     pushad
@@ -16176,7 +16801,7 @@ hypr_start_mask     dd 1
 spwm_bar_pos        dd SPWM_BAR_POS_TOP
 spwm_ws_count       dd 9
 spwm_cur_ws         dd 0
-spwm_grid_size      dd 24
+spwm_grid_size      dd 0
 spwm_border_w       dd 2
 spwm_inner_border   dd 1
 spwm_tiling         dd 0
@@ -16578,6 +17203,8 @@ TC_KEY      equ 17              ; backbuf index that shows the wallpaper
 TC_WALL     equ 0x14000000      ; 1024x768 dwords (needs >= 384 MB RAM)
 TC_FILE     equ 0x14400000      ; raw WALL24.BMP
 TC_FILE_MAX equ 0x400000
+TC_APP_BUF  equ 0x14800000      ; 32bpp mailbox: magic 'AP32', w, h, active, pixels[320*200]
+TC_APP_MAG  equ 0x32335041      ; 'AP32'
 
 tc_init:
     pushad
@@ -16605,6 +17232,7 @@ tc_resume_mode:
     shr ecx, 3
     mov [tc_bytes], ecx
     mov dword [tc_on], 1
+    mov dword [tc_pal_dirty], 1
     mov dword [dirty], 1
     jmp .no
 .back:
@@ -16629,7 +17257,7 @@ tc_suspend:
     popad
     ret
 
-; copy backbuf to the screen in whatever mode is active
+; copy backbuf to the screen in whatever mode is active (fast RAM staging + rep movsd)
 tc_present:
     pushad
     cld
@@ -16642,7 +17270,10 @@ tc_present:
     popad
     ret
 .tc:
-    ; palette: VGA DAC (6 bit) -> 0x00RRGGBB
+    ; refresh cached VGA DAC palette (6-bit -> 0x00RRGGBB) only when dirty
+    cmp dword [tc_pal_dirty], 0
+    je .pal_ok
+    mov dword [tc_pal_dirty], 0
     mov dx, 0x3C7
     xor al, al
     out dx, al
@@ -16665,35 +17296,93 @@ tc_present:
     mov eax, ebx
     stosd
     loop .pal
+.pal_ok:
+    cmp dword [tc_bytes], 4
+    jne .tc24
 
+    ; 32 bpp fast path: compose in cacheable RAM (TC_FILE), then rep movsd to VRAM
+    mov esi, backbuf
+    mov ebx, TC_WALL
+    mov edi, TC_FILE
+    mov ecx, SCR_W*SCR_H
+.px32:
+    movzx eax, byte [esi]
+    cmp al, TC_KEY
+    je .wall32
+    mov eax, [tc_pal + eax*4]
+    jmp .put32
+.wall32:
+    mov eax, [ebx]
+.put32:
+    mov [edi], eax
+    inc esi
+    add ebx, 4
+    add edi, 4
+    dec ecx
+    jnz .px32
+
+    call tc_overlay_app32
+
+    mov esi, TC_FILE
+    mov edi, [tc_fb]
+    mov eax, [tc_pitch]
+    cmp eax, SCR_W*4
+    jne .blit32_rows
+    mov ecx, SCR_W*SCR_H
+    rep movsd
+    popad
+    ret
+.blit32_rows:
+    mov ebp, SCR_H
+.b32_row:
+    push edi
+    mov ecx, SCR_W
+    rep movsd
+    pop edi
+    add edi, eax
+    dec ebp
+    jnz .b32_row
+    popad
+    ret
+
+.tc24:
+    ; 24 bpp path: compose packed rows in RAM (TC_FILE), then rep movsd per row
     mov esi, backbuf
     mov ebx, TC_WALL
     mov edi, [tc_fb]
     mov ebp, SCR_H
-.row:
+.row24:
     push edi
+    mov edi, TC_FILE
     mov ecx, SCR_W
-.px:
+.px24:
     movzx eax, byte [esi]
     cmp al, TC_KEY
-    je .wall
+    je .wall24
     mov eax, [tc_pal + eax*4]
-    jmp .put
-.wall:
+    jmp .put24
+.wall24:
     mov eax, [ebx]
-.put:
+.put24:
     mov [edi], ax
     shr eax, 16
     mov [edi+2], al
-    add edi, [tc_bytes]
     inc esi
     add ebx, 4
+    add edi, 3
     dec ecx
-    jnz .px
+    jnz .px24
+    pop edi
+    push edi
+    push esi
+    mov esi, TC_FILE
+    mov ecx, (SCR_W*3)/4
+    rep movsd
+    pop esi
     pop edi
     add edi, [tc_pitch]
     dec ebp
-    jnz .row
+    jnz .row24
     popad
     ret
 
@@ -16903,6 +17592,556 @@ tc_bw         dd 0
 tc_bh         dd 0
 tc_stride     dd 0
 tc_bottom_up  dd 0
+cursor_save_bg:
+    pushad
+    mov eax, [mouse_x]
+    mov ebx, [mouse_y]
+    mov [cur_saved_x], eax
+    mov [cur_saved_y], ebx
+    mov dword [cur_saved_valid], 0
+    cmp eax, 0
+    jl .done
+    cmp ebx, 0
+    jl .done
+    cmp eax, SCR_W
+    jge .done
+    cmp ebx, SCR_H
+    jge .done
+    mov ecx, SCR_W
+    sub ecx, eax
+    cmp ecx, 8
+    jle .w_ok
+    mov ecx, 8
+.w_ok:
+    mov edx, SCR_H
+    sub edx, ebx
+    cmp edx, 8
+    jle .h_ok
+    mov edx, 8
+.h_ok:
+    mov [cur_saved_w], ecx
+    mov [cur_saved_h], edx
+    imul ebx, SCR_W
+    add ebx, eax
+    lea esi, [backbuf + ebx]
+    mov edi, cur_saved_buf
+    mov dword [cur_saved_valid], 1
+.row:
+    push esi
+    mov ecx, [cur_saved_w]
+    rep movsb
+    pop esi
+    add esi, SCR_W
+    dec edx
+    jnz .row
+.done:
+    popad
+    ret
+
+cursor_restore_bg:
+    pushad
+    cmp dword [cur_saved_valid], 0
+    je .done
+    mov eax, [cur_saved_x]
+    mov ebx, [cur_saved_y]
+    imul ebx, SCR_W
+    add ebx, eax
+    lea edi, [backbuf + ebx]
+    mov esi, cur_saved_buf
+    mov edx, [cur_saved_h]
+.row:
+    push edi
+    mov ecx, [cur_saved_w]
+    rep movsb
+    pop edi
+    add edi, SCR_W
+    dec edx
+    jnz .row
+    mov eax, [cur_saved_x]
+    mov ebx, [cur_saved_y]
+    call tc_blit_rect8
+    mov dword [cur_saved_valid], 0
+.done:
+    popad
+    ret
+
+redraw_cursor_only:
+    pushad
+    cmp dword [mouse_enabled], 0
+    je .done
+    call cursor_restore_bg
+    call cursor_save_bg
+    call draw_mouse_cursor
+    mov eax, [mouse_x]
+    mov ebx, [mouse_y]
+    call tc_blit_rect8
+.done:
+    popad
+    ret
+
+; EAX = x, EBX = y -> blit up to 8x8 pixels from backbuf to screen (VRAM)
+tc_blit_rect8:
+    pushad
+    cld
+    cmp eax, 0
+    jl .done
+    cmp ebx, 0
+    jl .done
+    cmp eax, SCR_W
+    jge .done
+    cmp ebx, SCR_H
+    jge .done
+    mov ecx, SCR_W
+    sub ecx, eax
+    cmp ecx, 8
+    jle .w_ok
+    mov ecx, 8
+.w_ok:
+    mov edx, SCR_H
+    sub edx, ebx
+    cmp edx, 8
+    jle .h_ok
+    mov edx, 8
+.h_ok:
+    mov [br_w], ecx
+    mov [br_h], edx
+    mov [br_x], eax
+    mov [br_y], ebx
+
+    imul ebx, SCR_W
+    add ebx, eax
+    mov [br_off], ebx
+
+    cmp dword [tc_on], 0
+    jne .tc
+    ; 8 bpp direct blit
+    lea esi, [backbuf + ebx]
+    mov edi, [fb_addr]
+    add edi, ebx
+    mov edx, [br_h]
+.r8:
+    push esi
+    push edi
+    mov ecx, [br_w]
+    rep movsb
+    pop edi
+    pop esi
+    add esi, SCR_W
+    add edi, SCR_W
+    dec edx
+    jnz .r8
+    popad
+    ret
+
+.tc:
+    lea esi, [backbuf + ebx]
+    mov ebp, ebx
+    shl ebp, 2
+    add ebp, TC_WALL            ; wall pointer at (x, y)
+    mov edi, [br_y]
+    imul edi, [tc_pitch]
+    mov eax, [br_x]
+    imul eax, [tc_bytes]
+    add edi, eax
+    add edi, [tc_fb]
+    mov edx, [br_h]
+
+    cmp dword [tc_bytes], 4
+    jne .r24_row
+
+.r32_row:
+    push esi
+    push ebp
+    push edi
+    mov ecx, [br_w]
+.r32_px:
+    movzx eax, byte [esi]
+    cmp al, TC_KEY
+    je .r32_wall
+    mov eax, [tc_pal + eax*4]
+    jmp .r32_put
+.r32_wall:
+    mov eax, [ebp]
+.r32_put:
+    mov [edi], eax
+    inc esi
+    add ebp, 4
+    add edi, 4
+    dec ecx
+    jnz .r32_px
+    pop edi
+    pop ebp
+    pop esi
+    add esi, SCR_W
+    add ebp, SCR_W*4
+    add edi, [tc_pitch]
+    dec edx
+    jnz .r32_row
+    popad
+    ret
+
+.r24_row:
+    push esi
+    push ebp
+    push edi
+    mov ecx, [br_w]
+.r24_px:
+    movzx eax, byte [esi]
+    cmp al, TC_KEY
+    je .r24_wall
+    mov eax, [tc_pal + eax*4]
+    jmp .r24_put
+.r24_wall:
+    mov eax, [ebp]
+.r24_put:
+    mov [edi], ax
+    shr eax, 16
+    mov [edi+2], al
+    inc esi
+    add ebp, 4
+    add edi, 3
+    dec ecx
+    jnz .r24_px
+    pop edi
+    pop ebp
+    pop esi
+    add esi, SCR_W
+    add ebp, SCR_W*4
+    add edi, [tc_pitch]
+    dec edx
+    jnz .r24_row
+.done:
+    popad
+    ret
+
+mouse_only_dirty dd 0
+cur_saved_valid  dd 0
+cur_saved_x      dd 0
+cur_saved_y      dd 0
+cur_saved_w      dd 0
+cur_saved_h      dd 0
+cur_saved_buf    times 64 db 0
+br_x             dd 0
+br_y             dd 0
+br_w             dd 0
+br_h             dd 0
+br_off           dd 0
+redraw_drag_ghost:
+    pushad
+    cmp dword [drag_ghost_on], 0
+    je .draw_new
+    mov eax, [drag_prev_x]
+    mov ebx, [drag_prev_y]
+    mov ecx, [drag_prev_w]
+    mov edx, [drag_prev_h]
+    xor esi, esi                ; 0 = restore from backbuf
+    call drag_rect_edges
+.draw_new:
+    mov eax, [drag_ghost_x]
+    mov ebx, [drag_ghost_y]
+    mov ecx, [drag_ghost_w]
+    mov edx, [drag_ghost_h]
+    mov [drag_prev_x], eax
+    mov [drag_prev_y], ebx
+    mov [drag_prev_w], ecx
+    mov [drag_prev_h], edx
+    mov esi, 1                  ; 1 = draw dashed white outline
+    call drag_rect_edges
+    mov dword [drag_ghost_on], 1
+    popad
+    ret
+
+; EAX=x, EBX=y, ECX=w, EDX=h, ESI=0 (restore backbuf) or 1 (draw dashed outline)
+drag_rect_edges:
+    pushad
+    cmp ecx, 2
+    jl .done
+    cmp edx, 2
+    jl .done
+    mov [dr_x], eax
+    mov [dr_y], ebx
+    mov [dr_w], ecx
+    mov [dr_h], edx
+    mov [dr_mode], esi
+
+    ; Top edge: y = dr_y, x = dr_x .. dr_x+dr_w-1
+    mov ebp, 0
+.top_lp:
+    cmp ebp, [dr_w]
+    jae .bot_init
+    mov eax, [dr_x]
+    add eax, ebp
+    mov ebx, [dr_y]
+    mov esi, [dr_mode]
+    test ebp, 2
+    jz .top_put
+    test esi, esi
+    jz .top_put
+    xor esi, esi
+    jmp .top_put
+.top_put:
+    call drag_put_vram_px
+    inc ebp
+    jmp .top_lp
+
+.bot_init:
+    mov ebp, 0
+.bot_lp:
+    cmp ebp, [dr_w]
+    jae .left_init
+    mov eax, [dr_x]
+    add eax, ebp
+    mov ebx, [dr_y]
+    add ebx, [dr_h]
+    dec ebx
+    mov esi, [dr_mode]
+    test ebp, 2
+    jz .bot_put
+    test esi, esi
+    jz .bot_put
+    xor esi, esi
+.bot_put:
+    call drag_put_vram_px
+    inc ebp
+    jmp .bot_lp
+
+.left_init:
+    mov ebp, 1
+.left_lp:
+    mov eax, [dr_h]
+    dec eax
+    cmp ebp, eax
+    jae .right_init
+    mov eax, [dr_x]
+    mov ebx, [dr_y]
+    add ebx, ebp
+    mov esi, [dr_mode]
+    test ebp, 2
+    jz .left_put
+    test esi, esi
+    jz .left_put
+    xor esi, esi
+.left_put:
+    call drag_put_vram_px
+    inc ebp
+    jmp .left_lp
+
+.right_init:
+    mov ebp, 1
+.right_lp:
+    mov eax, [dr_h]
+    dec eax
+    cmp ebp, eax
+    jae .done
+    mov eax, [dr_x]
+    add eax, [dr_w]
+    dec eax
+    mov ebx, [dr_y]
+    add ebx, ebp
+    mov esi, [dr_mode]
+    test ebp, 2
+    jz .right_put
+    test esi, esi
+    jz .right_put
+    xor esi, esi
+.right_put:
+    call drag_put_vram_px
+    inc ebp
+    jmp .right_lp
+.done:
+    popad
+    ret
+
+; EAX=x, EBX=y, ESI=1 (white outline) or 0 (restore pixel from clean backbuf)
+drag_put_vram_px:
+    pushad
+    cmp eax, 0
+    jl .dpx_done
+    cmp ebx, 0
+    jl .dpx_done
+    cmp eax, SCR_W
+    jge .dpx_done
+    cmp ebx, SCR_H
+    jge .dpx_done
+
+    mov edx, ebx
+    imul edx, SCR_W
+    add edx, eax
+
+    cmp dword [tc_on], 0
+    jne .dpx_tc
+    mov edi, [fb_addr]
+    add edi, edx
+    test esi, esi
+    jz .dpx_8_bg
+    mov byte [edi], C_WHITE
+    popad
+    ret
+.dpx_8_bg:
+    mov al, [backbuf + edx]
+    mov [edi], al
+    popad
+    ret
+
+.dpx_tc:
+    imul ebx, [tc_pitch]
+    imul eax, [tc_bytes]
+    add ebx, eax
+    add ebx, [tc_fb]
+    mov edi, ebx
+    test esi, esi
+    jz .dpx_tc_bg
+    mov eax, 0x00FFFFFF
+    jmp .dpx_tc_put
+.dpx_tc_bg:
+    movzx eax, byte [backbuf + edx]
+    cmp al, TC_KEY
+    je .dpx_tc_wall
+    mov eax, [tc_pal + eax*4]
+    jmp .dpx_tc_put
+.dpx_tc_wall:
+    mov eax, [TC_WALL + edx*4]
+.dpx_tc_put:
+    cmp dword [tc_bytes], 4
+    jne .dpx_24
+    mov [edi], eax
+    popad
+    ret
+.dpx_24:
+    mov [edi], ax
+    shr eax, 16
+    mov [edi+2], al
+.dpx_done:
+    popad
+    ret
+
+drag_ghost_on    dd 0
+drag_ghost_dirty dd 0
+drag_ghost_x     dd 0
+drag_ghost_y     dd 0
+drag_ghost_w     dd 0
+drag_ghost_h     dd 0
+drag_prev_x      dd 0
+drag_prev_y      dd 0
+drag_prev_w      dd 0
+drag_prev_h      dd 0
+dr_x             dd 0
+dr_y             dd 0
+dr_w             dd 0
+dr_h             dd 0
+dr_mode          dd 0
+tc_overlay_app32:
+    pushad
+    cmp dword [tc_app_active], 0
+    je .done
+    cmp dword [TC_APP_BUF], TC_APP_MAG
+    jne .done
+    mov esi, [TC_APP_BUF+4]         ; src_w
+    mov edi, [TC_APP_BUF+8]         ; src_h
+    test esi, esi
+    jz .done
+    test edi, edi
+    jz .done
+    mov [ta_sw], esi
+    mov [ta_sh], edi
+    mov eax, [tc_app_w]
+    mov ebx, [tc_app_h]
+    cmp eax, 1
+    jl .done
+    cmp ebx, 1
+    jl .done
+    mov [ta_dw], eax
+    mov [ta_dh], ebx
+
+    ; step_x = (src_w << 16) / dst_w, step_y = (src_h << 16) / dst_h
+    mov eax, [ta_sw]
+    shl eax, 16
+    xor edx, edx
+    div dword [ta_dw]
+    mov [ta_step_x], eax
+
+    mov eax, [ta_sh]
+    shl eax, 16
+    xor edx, edx
+    div dword [ta_dh]
+    mov [ta_step_y], eax
+
+    ; dy = 0 .. ta_dh-1, fy in [ta_fy]
+    xor ebp, ebp
+    mov dword [ta_fy], 0
+.y_lp:
+    cmp ebp, [ta_dh]
+    jae .done
+    mov ecx, [tc_app_y]
+    add ecx, ebp                    ; screen_y
+    cmp ecx, 0
+    jl .next_y
+    cmp ecx, SCR_H
+    jge .done
+
+    ; sy = ta_fy >> 16
+    mov eax, [ta_fy]
+    shr eax, 16
+    cmp eax, [ta_sh]
+    jb .sy_ok
+    mov eax, [ta_sh]
+    dec eax
+.sy_ok:
+    mul dword [ta_sw]
+    lea esi, [TC_APP_BUF + 16 + eax*4] ; source row ptr
+
+    ; dst row base in TC_FILE
+    imul ecx, SCR_W
+    shl ecx, 2
+    add ecx, TC_FILE
+    mov [ta_dst_row], ecx
+
+    ; dx = 0 .. ta_dw-1 using fixed-point fx in edi
+    xor ecx, ecx
+    xor edi, edi
+    mov edx, [ta_dst_row]
+.x_lp:
+    cmp ecx, [ta_dw]
+    jae .next_y
+    mov ebx, [tc_app_x]
+    add ebx, ecx                    ; screen_x
+    cmp ebx, 0
+    jl .next_x
+    cmp ebx, SCR_W
+    jge .next_y
+
+    mov eax, edi
+    shr eax, 16
+    mov eax, [esi + eax*4]
+    and eax, 0x00FFFFFF
+    mov [edx + ebx*4], eax
+.next_x:
+    add edi, [ta_step_x]
+    inc ecx
+    jmp .x_lp
+.next_y:
+    mov eax, [ta_step_y]
+    add [ta_fy], eax
+    inc ebp
+    jmp .y_lp
+.done:
+    popad
+    ret
+
+tc_app_active dd 0
+tc_app_x      dd 0
+tc_app_y      dd 0
+tc_app_w      dd 0
+tc_app_h      dd 0
+ta_sw         dd 0
+ta_sh         dd 0
+ta_dw         dd 0
+ta_dh         dd 0
+ta_dst_row    dd 0
+ta_step_x     dd 0
+ta_step_y     dd 0
+ta_fy         dd 0
+tc_pal_dirty  dd 1
 tc_pal        times 256 dd 0
 
 sph_end:
