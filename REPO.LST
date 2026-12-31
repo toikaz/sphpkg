@@ -7,7 +7,8 @@ sys-boot/S2UPDATE        1.0     S2UPDATE.SPH 2KB         Find and update your S
 sys-libs/MUSL            1.0     MUSL.zip     14187KB     musl C library
 sys-apps/LOGIN           1.0     LOGIN.SPH    5KB         Login screen (.SPH)
 sys-apps/ORBFETCH        1.0     ORBFETCH.SPG 2KB         OrbitaOS system fetch (.SPG)
-sys-apps/ACPI            1.0     ACPI.SPG     KB          ACPI driver fot SPWM
+sys-apps/ACPI            1.0     ACPI.SPG     KB          ACPI driver for SPWM
+sys-apps/TGL             1.0     TINYGL.APP   KB          TinyGL Gears for SPWM
 sys-drv/USBMS            1.0     USBMS.BIN    29KB        USB Mouse driver for SPWM
 
 wm/SPDE                  1.0     SPDE.SPH     381KB       SpheraOS DE
