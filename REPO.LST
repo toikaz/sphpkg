@@ -58,7 +58,8 @@ games-fps/WORLDBOX       1.0     WORLDBOX.APP KB          WORLDBOX app for SPWM
 games-fps/DOTA           2.0     DOTA.APP     KB          DOTA app for SPWM
 
 media-video/SPVPLAY      1.0     SPVPLAY.SPG  7KB         Video Player
-media-video/testmp4      1.0     test.spv     4568KB      Test .spv
+media-video/testspv      1.0     test.spv     4568KB      Test .spv
+media-video/testmp4      1.0     TEST.MP4     KB          Test .mp4
 media-gfx/PNG2BMP        1.0     PNG2BMP.ASM  36KB        PNG to BMP (FASM)
 media-gfx/testpng        1.0     testpng.png  1814KB      PNG test
 
