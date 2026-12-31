@@ -49,7 +49,9 @@ games-fps/DOOMAPP        1.0     DOOM.APP     407KB       DOOM app for SPWM
 games-fps/DOOMSPH        1.0     DOOM.SPH     400KB       DOOM (.SPH)
 games-fps/DOOM1WAD       1.0     DOOM1.WAD    23026KB     DOOM shareware WAD data
 games-fps/QUAKEAPP       1.0     QUAKE.APP    KB          QUAKE app for SPWM
+games-fps/QUAKE2APP      1.0     QUAKE2.APP   KB          QUAKE2 app for SPWM
 games-fps/PAK0           1.0     PAK0.PAK     KB          QUAKE /ID1/PAK0.PAK
+games-fps/Q2PAK0         1.0     Q2PAK0.PAK   KB          QUAKE2 /BASEQ2/PAK0.PAK
 games-fps/WORLDBOX       1.0     WORLDBOX.APP KB          WORLDBOX app for SPWM
 games-fps/DOTA           2.0     DOTA.APP     KB          DOTA app for SPWM
 
