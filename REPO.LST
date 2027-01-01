@@ -9,6 +9,7 @@ sys-apps/LOGIN           1.0     LOGIN.SPH    5KB         Login screen (.SPH)
 sys-apps/ORBFETCH        1.0     ORBFETCH.SPG 2KB         OrbitaOS system fetch (.SPG)
 sys-apps/ACPI            1.0     ACPI.SPG     KB          ACPI driver for SPWM
 sys-apps/NETSURF         1.0     NETSURF.APP  KB          NETSURF port for SPWM
+sys-apps/SPHPKG          1.0     SPHPKG.SPG   KB          SPHPKG for SPWM
 sys-apps/SVP             1.0     SVP.APP      KB          SVP player mp4
 sys-drv/USBMS            1.0     USBMS.BIN    29KB        USB Mouse driver for SPWM
 
