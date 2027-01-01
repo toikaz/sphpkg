@@ -45,6 +45,7 @@ games-fps/PAK0           1.0     PAK0.PAK     KB          QUAKE /ID1/PAK0.PAK
 games-fps/Q2PAK0         1.0     Q2PAK0.PAK   KB          QUAKE2 /BASEQ2/PAK0.PAK
 games-fps/WORLDBOX       1.0     WORLDBOX.APP KB          WORLDBOX app for SPWM
 games-fps/DOTA           2.0     DOTA.APP     KB          DOTA app for SPWM
+games-fps/REFORGE        1.0     REFORGE.APP  KB          REFORGE app for SPWM
 
 media-video/SPVPLAY      1.0     SPVPLAY.SPG  7KB         Video Player
 media-video/testspv      1.0     test.spv     4568KB      Test .spv
